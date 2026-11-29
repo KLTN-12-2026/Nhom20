@@ -178,35 +178,30 @@ export default function TrangQuanLyBenhNhan() {
           <div className="table-responsive">
             <table
               className="table admin-management-table admin-management-table--patients align-middle mb-0"
-              style={{ tableLayout: 'fixed', minWidth: '1050px', width: '100%' }}
+              style={{ tableLayout: 'fixed', minWidth: '1120px', width: '100%' }}
             >
               <colgroup>
-                <col style={{ width: '11%', minWidth: '110px' }} />
-                <col style={{ width: '22%', minWidth: '220px' }} />
-                <col style={{ width: '9%', minWidth: '95px' }} />
-                <col style={{ width: '7%', minWidth: '70px' }} />
-                <col style={{ width: '10%', minWidth: '105px' }} />
-                <col style={{ width: '9%', minWidth: '95px' }} />
-                <col style={{ width: '10%', minWidth: '105px' }} />
-                <col style={{ width: '10%', minWidth: '105px' }} />
-                <col style={{ width: '12%', minWidth: '145px' }} />
+                <col style={{ width: '9.5%' }} />
+                <col style={{ width: '20%' }} />
+                <col style={{ width: '9.5%' }} />
+                <col style={{ width: '7%' }} />
+                <col style={{ width: '10.5%' }} />
+                <col style={{ width: '11%' }} />
+                <col style={{ width: '11.5%' }} />
+                <col style={{ width: '9%' }} />
+                <col style={{ width: '12%' }} />
               </colgroup>
               <thead>
                 <tr>
-                  <th style={{ width: '11%', minWidth: '110px' }}>Mã BN</th>
-                  <th style={{ width: '22%', minWidth: '220px' }}>Bệnh nhân</th>
-                  <th style={{ width: '9%', minWidth: '95px' }}>Ngày sinh</th>
-                  <th style={{ width: '7%', minWidth: '70px' }}>Giới tính</th>
-                  <th style={{ width: '10%', minWidth: '105px' }}>Số điện thoại</th>
-                  <th style={{ width: '9%', minWidth: '95px' }}>CCCD</th>
-                  <th style={{ width: '10%', minWidth: '105px' }}>BHYT</th>
-                  <th style={{ width: '10%', minWidth: '105px' }}>Địa chỉ</th>
-                  <th
-                    className="text-end text-nowrap"
-                    style={{ width: '12%', minWidth: '145px' }}
-                  >
-                    Thao tác
-                  </th>
+                  <th>Mã BN</th>
+                  <th>Bệnh nhân</th>
+                  <th>Ngày sinh</th>
+                  <th>Giới tính</th>
+                  <th>Số điện thoại</th>
+                  <th>CCCD</th>
+                  <th>BHYT</th>
+                  <th>Địa chỉ</th>
+                  <th className="text-end text-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
