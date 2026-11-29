@@ -428,8 +428,17 @@
 
 .admin-management-table--doctors th,
 .admin-management-table--doctors td {
-  padding-left: 12px;
-  padding-right: 12px;
+  padding: 14px 12px;
+}
+
+.admin-management-table--doctors th:first-child,
+.admin-management-table--doctors td:first-child {
+  padding-left: 18px;
+}
+
+.admin-management-table--doctors th:last-child,
+.admin-management-table--doctors td:last-child {
+  padding-right: 18px;
 }
 
 .admin-management-table--doctors .admin-management-entity {
@@ -444,8 +453,17 @@
 
 .admin-management-table--patients th,
 .admin-management-table--patients td {
-  padding-left: 12px;
-  padding-right: 12px;
+  padding: 14px 12px;
+}
+
+.admin-management-table--patients th:first-child,
+.admin-management-table--patients td:first-child {
+  padding-left: 18px;
+}
+
+.admin-management-table--patients th:last-child,
+.admin-management-table--patients td:last-child {
+  padding-right: 18px;
 }
 
 .admin-management-table--patients .admin-management-entity {
@@ -489,6 +507,44 @@
 .admin-management-table--handovers td {
   padding-left: 12px;
   padding-right: 12px;
+}
+
+.admin-management-table--appointments th,
+.admin-management-table--appointments td {
+  padding: 14px 12px;
+}
+
+.admin-management-table--appointments th:first-child,
+.admin-management-table--appointments td:first-child {
+  padding-left: 18px;
+}
+
+.admin-management-table--appointments th:last-child,
+.admin-management-table--appointments td:last-child {
+  padding-right: 18px;
+}
+
+.admin-management-table--appointments .admin-management-entity {
+  min-width: 0;
+}
+
+.admin-management-table--services th,
+.admin-management-table--services td {
+  padding: 14px 12px;
+}
+
+.admin-management-table--services th:first-child,
+.admin-management-table--services td:first-child {
+  padding-left: 18px;
+}
+
+.admin-management-table--services th:last-child,
+.admin-management-table--services td:last-child {
+  padding-right: 18px;
+}
+
+.admin-management-table--services .admin-management-entity {
+  min-width: 0;
 }
 
 .admin-management-entity {

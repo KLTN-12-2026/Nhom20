@@ -71,14 +71,14 @@ export default function TrangQuanLyLichHen() {
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [isLoadingDoctors, setIsLoadingDoctors] = useState(true);
-  const [draftFilters, setDraftFilters] = useState({
+  const [searchInput, setSearchInput] = useState('');
+  const [filters, setFilters] = useState({
     search: '',
     specialtyId: '',
     doctorId: '',
     date: '',
     status: '',
   });
-  const [filters, setFilters] = useState(draftFilters);
   const [page, setPage] = useState(1);
   const sortedDoctors = useMemo(
     () =>
@@ -98,44 +98,33 @@ export default function TrangQuanLyLichHen() {
       doctorId: filters.doctorId ? Number(filters.doctorId) : undefined,
       date: filters.date || undefined,
       status: (filters.status as AppointmentStatus) || undefined,
-      limit: 100,
+      page,
+      limit: APPOINTMENTS_PER_PAGE,
     }),
-    [filters],
+    [filters, page],
   );
   const {
     appointments,
     stats,
     total,
+    totalPages,
     isLoading,
     error,
     reload,
   } = useAppointments(query);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(appointments.length / APPOINTMENTS_PER_PAGE),
-  );
   const currentPage = Math.min(page, totalPages);
   const pageNumbers = useMemo(
     () => getPageNumbers(currentPage, totalPages),
     [currentPage, totalPages],
   );
   const displayedFrom =
-    appointments.length === 0
-      ? 0
-      : (currentPage - 1) * APPOINTMENTS_PER_PAGE + 1;
+    total === 0 ? 0 : (currentPage - 1) * APPOINTMENTS_PER_PAGE + 1;
   const displayedTo = Math.min(
     currentPage * APPOINTMENTS_PER_PAGE,
-    appointments.length,
+    total,
   );
-  const visibleAppointments = useMemo(
-    () =>
-      appointments.slice(
-        (currentPage - 1) * APPOINTMENTS_PER_PAGE,
-        currentPage * APPOINTMENTS_PER_PAGE,
-      ),
-    [currentPage, appointments],
-  );
+  const visibleAppointments = appointments;
 
   useEffect(() => {
     if (page > totalPages && totalPages > 0) {
@@ -175,18 +164,22 @@ export default function TrangQuanLyLichHen() {
     setModalMode('view');
   };
 
-  const handleApplyFilters = () => {
-    setPage(1);
-    setFilters(draftFilters);
-  };
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setFilters((current) => {
+        if (current.search === searchInput) return current;
+        setPage(1);
+        return { ...current, search: searchInput };
+      });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
 
-  const handleSelectFilterChange = (
-    key: 'doctorId' | 'specialtyId' | 'status',
+  const handleFilterChange = (
+    key: 'doctorId' | 'specialtyId' | 'date' | 'status',
     value: string,
   ) => {
-    const nextFilters = { ...draftFilters, [key]: value };
-    setDraftFilters(nextFilters);
-    setFilters(nextFilters);
+    setFilters((current) => ({ ...current, [key]: value }));
     setPage(1);
   };
 
@@ -215,20 +208,22 @@ export default function TrangQuanLyLichHen() {
         <label>
           <span className="material-symbols-outlined">search</span>
           <input
-            value={draftFilters.search}
-            onChange={(event) =>
-              setDraftFilters({ ...draftFilters, search: event.target.value })
-            }
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') handleApplyFilters();
+              if (event.key === 'Enter') {
+                setFilters((current) => ({ ...current, search: searchInput }));
+                setPage(1);
+              }
             }}
             placeholder="Mã lịch, tên hoặc số điện thoại..."
           />
         </label>
         <select
-          value={draftFilters.doctorId}
+          value={filters.doctorId}
           onChange={(event) =>
-            handleSelectFilterChange('doctorId', event.target.value)
+            handleFilterChange('doctorId', event.target.value)
           }
           disabled={isLoadingDoctors}
         >
@@ -242,9 +237,9 @@ export default function TrangQuanLyLichHen() {
           ))}
         </select>
         <select
-          value={draftFilters.specialtyId}
+          value={filters.specialtyId}
           onChange={(event) =>
-            handleSelectFilterChange('specialtyId', event.target.value)
+            handleFilterChange('specialtyId', event.target.value)
           }
         >
           <option value="">Tất cả chuyên khoa</option>
@@ -254,15 +249,15 @@ export default function TrangQuanLyLichHen() {
         </select>
         <input
           type="date"
-          value={draftFilters.date}
+          value={filters.date}
           onChange={(event) =>
-            setDraftFilters({ ...draftFilters, date: event.target.value })
+            handleFilterChange('date', event.target.value)
           }
         />
         <select
-          value={draftFilters.status}
+          value={filters.status}
           onChange={(event) =>
-            handleSelectFilterChange('status', event.target.value)
+            handleFilterChange('status', event.target.value)
           }
         >
           <option value="">Tất cả trạng thái</option>
@@ -270,13 +265,6 @@ export default function TrangQuanLyLichHen() {
             <option value={status.value} key={status.value}>{status.label}</option>
           ))}
         </select>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleApplyFilters}
-        >
-          Áp dụng
-        </button>
       </section>
 
       {isLoading && appointments.length === 0 && (
@@ -304,36 +292,34 @@ export default function TrangQuanLyLichHen() {
           <div className="admin-management-table-heading">
             <div>
               <h2>Danh sách lịch hẹn</h2>
-              <p>Hiển thị {appointments.length} kết quả phù hợp</p>
+              <p>Hiển thị {total} kết quả phù hợp</p>
             </div>
           </div>
           <div className="table-responsive">
             <table
               className="table admin-management-table admin-management-table--appointments align-middle mb-0"
-              style={{ tableLayout: 'fixed', width: '100%' }}
+              style={{ tableLayout: 'fixed', minWidth: '1120px', width: '100%' }}
             >
               <colgroup>
-                <col style={{ width: '14%' }} />
-                <col style={{ width: '16%' }} />
+                <col style={{ width: '12.5%' }} />
+                <col style={{ width: '18%' }} />
                 <col style={{ width: '11%' }} />
                 <col style={{ width: '12%' }} />
-                <col style={{ width: '12%' }} />
-                <col style={{ width: '10%' }} />
+                <col style={{ width: '13.5%' }} />
+                <col style={{ width: '9.5%' }} />
                 <col style={{ width: '13%' }} />
-                <col style={{ width: '12%' }} />
+                <col style={{ width: '10.5%' }} />
               </colgroup>
               <thead>
                 <tr>
-                  <th style={{ width: '14%' }}>Mã lịch</th>
-                  <th style={{ width: '16%' }}>Bệnh nhân</th>
-                  <th style={{ width: '11%' }}>Nguồn đặt</th>
-                  <th style={{ width: '12%' }}>Chuyên khoa</th>
-                  <th style={{ width: '12%' }}>Bác sĩ phụ trách</th>
-                  <th style={{ width: '10%' }}>Thời gian</th>
-                  <th style={{ width: '13%' }}>Trạng thái</th>
-                  <th className="text-end text-nowrap" style={{ width: '12%' }}>
-                    Thao tác
-                  </th>
+                  <th>Mã lịch</th>
+                  <th>Bệnh nhân</th>
+                  <th>Nguồn đặt</th>
+                  <th>Chuyên khoa</th>
+                  <th>Bác sĩ phụ trách</th>
+                  <th>Thời gian</th>
+                  <th>Trạng thái</th>
+                  <th className="text-end text-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody style={{ opacity: isLoading ? 0.6 : 1, transition: 'opacity 0.2s' }}>
@@ -400,7 +386,7 @@ export default function TrangQuanLyLichHen() {
                           {statusLabel(appointment.status)}
                         </span>
                       </td>
-                      <td className="text-end text-nowrap" style={{ width: '12%' }}>
+                      <td className="text-end text-nowrap">
                         <div className="admin-crud-actions justify-content-end">
                           <button
                             type="button"
@@ -425,10 +411,10 @@ export default function TrangQuanLyLichHen() {
               </tbody>
             </table>
           </div>
-          {appointments.length > 0 && (
+          {total > 0 && (
             <footer className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 px-4 py-3 border-top">
               <span className="text-secondary small">
-                Hiển thị {displayedFrom}–{displayedTo} trong tổng số {appointments.length} lịch hẹn
+                Hiển thị {displayedFrom}–{displayedTo} trong tổng số {total} lịch hẹn
               </span>
               <nav className="align-self-md-auto align-self-start" aria-label="Phân trang lịch hẹn">
                 <ul className="pagination mb-0 flex-wrap">
