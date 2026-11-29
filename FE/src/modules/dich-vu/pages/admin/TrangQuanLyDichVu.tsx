@@ -125,21 +125,36 @@ export default function TrangQuanLyDichVu() {
       </div>
       <div className="row g-3 mb-4">
         <div className="col-md-4">
-          <div className="admin-crud-card">
-            <small className="text-secondary">Tổng dịch vụ</small>
-            <strong className="d-block fs-3">{services.length}</strong>
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0">
+              <span className="material-symbols-outlined">medical_services</span>
+            </span>
+            <div>
+              <small className="text-secondary">Tổng dịch vụ</small>
+              <strong className="d-block fs-3">{services.length}</strong>
+            </div>
           </div>
         </div>
         <div className="col-md-4">
-          <div className="admin-crud-card">
-            <small className="text-secondary">Đang hoạt động</small>
-            <strong className="d-block fs-3 text-success">{active}</strong>
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0 bg-success bg-opacity-10 text-success">
+              <span className="material-symbols-outlined">check_circle</span>
+            </span>
+            <div>
+              <small className="text-secondary">Đang hoạt động</small>
+              <strong className="d-block fs-3 text-success">{active}</strong>
+            </div>
           </div>
         </div>
         <div className="col-md-4">
-          <div className="admin-crud-card">
-            <small className="text-secondary">Ngừng hoạt động</small>
-            <strong className="d-block fs-3">{services.length - active}</strong>
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0 bg-secondary bg-opacity-10 text-secondary">
+              <span className="material-symbols-outlined">pause_circle</span>
+            </span>
+            <div>
+              <small className="text-secondary">Ngừng hoạt động</small>
+              <strong className="d-block fs-3">{services.length - active}</strong>
+            </div>
           </div>
         </div>
       </div>
@@ -215,32 +230,27 @@ export default function TrangQuanLyDichVu() {
           </div>
           <div className="table-responsive">
             <table
-              className="table admin-management-table align-middle mb-0"
-              style={{ tableLayout: 'fixed', minWidth: '1140px', width: '100%' }}
+              className="table admin-management-table admin-management-table--services align-middle mb-0"
+              style={{ tableLayout: 'fixed', minWidth: '1120px', width: '100%' }}
             >
               <colgroup>
-                <col style={{ width: '10%', minWidth: '95px' }} />
-                <col style={{ width: '24%', minWidth: '220px' }} />
-                <col style={{ width: '14%', minWidth: '130px' }} />
-                <col style={{ width: '13%', minWidth: '120px' }} />
-                <col style={{ width: '9%', minWidth: '90px' }} />
-                <col style={{ width: '12%', minWidth: '125px' }} />
-                <col style={{ width: '18%', minWidth: '220px' }} />
+                <col style={{ width: '10%' }} />
+                <col style={{ width: '23%' }} />
+                <col style={{ width: '13%' }} />
+                <col style={{ width: '10.5%' }} />
+                <col style={{ width: '9.5%' }} />
+                <col style={{ width: '13%' }} />
+                <col style={{ width: '21%' }} />
               </colgroup>
               <thead>
                 <tr>
-                  <th style={{ width: '10%', minWidth: '95px' }}>Mã dịch vụ</th>
-                  <th style={{ width: '24%', minWidth: '220px' }}>Tên dịch vụ</th>
-                  <th style={{ width: '14%', minWidth: '130px' }}>Chuyên khoa</th>
-                  <th style={{ width: '13%', minWidth: '120px' }}>Đơn giá</th>
-                  <th style={{ width: '9%', minWidth: '90px' }}>Thời gian</th>
-                  <th style={{ width: '12%', minWidth: '125px' }}>Trạng thái</th>
-                  <th
-                    className="text-end text-nowrap"
-                    style={{ width: '18%', minWidth: '220px' }}
-                  >
-                    Thao tác
-                  </th>
+                  <th>Mã dịch vụ</th>
+                  <th>Tên dịch vụ</th>
+                  <th>Chuyên khoa</th>
+                  <th>Đơn giá</th>
+                  <th>Thời gian</th>
+                  <th>Trạng thái</th>
+                  <th className="text-end text-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
