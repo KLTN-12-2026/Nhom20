@@ -64,6 +64,7 @@ export default function TrangQuanLyBacSi() {
   const { specialties } = useSpecialties();
   const { showToast } = useAppToast();
   const [searchTerm, setSearchTerm] = useState('');
+  const [specialtyFilter, setSpecialtyFilter] = useState('');
   const [page, setPage] = useState(1);
   const [modalMode, setModalMode] = useState<ModalMode>(null);
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
@@ -75,15 +76,18 @@ export default function TrangQuanLyBacSi() {
 
   const filteredDoctors = useMemo(() => {
     const search = searchTerm.trim().toLocaleLowerCase('vi');
-    return doctors.filter(
-      (doctor) =>
+    return doctors.filter((doctor) => {
+      const matchesSpecialty =
+        !specialtyFilter || doctor.specialty.id === Number(specialtyFilter);
+      const matchesSearch =
         !search ||
         doctor.fullName.toLocaleLowerCase('vi').includes(search) ||
         doctor.specialty.name.toLocaleLowerCase('vi').includes(search) ||
         doctor.code.toLocaleLowerCase('vi').includes(search) ||
-        doctor.email.toLocaleLowerCase('vi').includes(search),
-    );
-  }, [doctors, searchTerm]);
+        doctor.email.toLocaleLowerCase('vi').includes(search);
+      return matchesSpecialty && matchesSearch;
+    });
+  }, [doctors, searchTerm, specialtyFilter]);
 
   const totalPages = Math.max(
     1,
@@ -247,22 +251,41 @@ export default function TrangQuanLyBacSi() {
       </div>
 
       <div className="admin-crud-toolbar">
-        <div className="admin-crud-search">
-          <span className="material-symbols-outlined">search</span>
-          <input
-            className="form-control"
-            type="search"
-            value={searchTerm}
+        <div className="d-flex flex-wrap align-items-center gap-3 flex-grow-1">
+          <div className="admin-crud-search">
+            <span className="material-symbols-outlined">search</span>
+            <input
+              className="form-control"
+              type="search"
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Tìm theo tên, mã, email hoặc chuyên khoa..."
+            />
+          </div>
+          <select
+            className="form-select"
+            style={{ maxWidth: 240 }}
+            value={specialtyFilter}
             onChange={(event) => {
-              setSearchTerm(event.target.value);
+              setSpecialtyFilter(event.target.value);
               setPage(1);
             }}
-            placeholder="Tìm theo tên, mã, email hoặc chuyên khoa..."
-          />
+            aria-label="Lọc theo chuyên khoa"
+          >
+            <option value="">Tất cả chuyên khoa</option>
+            {specialties.map((specialty) => (
+              <option key={specialty.id} value={specialty.id}>
+                {specialty.name}
+              </option>
+            ))}
+          </select>
         </div>
         {hasPermission(user, 'BAC_SI.CREATE') && <button
           type="button"
-          className="btn btn-primary d-flex align-items-center gap-2"
+          className="btn btn-primary d-flex align-items-center gap-2 flex-shrink-0"
           onClick={openCreateModal}
           disabled={specialties.length === 0}
           title={
@@ -309,26 +332,21 @@ export default function TrangQuanLyBacSi() {
               style={{ tableLayout: 'fixed', minWidth: '1140px', width: '100%' }}
             >
               <colgroup>
-                <col style={{ width: '23%', minWidth: '240px' }} />
-                <col style={{ width: '15%', minWidth: '150px' }} />
-                <col style={{ width: '14%', minWidth: '140px' }} />
-                <col style={{ width: '12%', minWidth: '125px' }} />
-                <col style={{ width: '13%', minWidth: '135px' }} />
-                <col style={{ width: '23%', minWidth: '240px' }} />
+                <col style={{ width: '24%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '12%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '22%' }} />
               </colgroup>
               <thead>
                 <tr>
-                  <th style={{ width: '23%', minWidth: '240px' }}>Bác sĩ</th>
-                  <th style={{ width: '15%', minWidth: '150px' }}>Chuyên khoa</th>
-                  <th style={{ width: '14%', minWidth: '140px' }}>Chuyên môn</th>
-                  <th style={{ width: '12%', minWidth: '125px' }}>Hiệu suất</th>
-                  <th style={{ width: '13%', minWidth: '135px' }}>Trạng thái</th>
-                  <th
-                    className="text-end text-nowrap"
-                    style={{ width: '23%', minWidth: '240px' }}
-                  >
-                    Thao tác
-                  </th>
+                  <th>Bác sĩ</th>
+                  <th>Chuyên khoa</th>
+                  <th>Chuyên môn</th>
+                  <th>Hiệu suất</th>
+                  <th>Trạng thái</th>
+                  <th className="text-end text-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
