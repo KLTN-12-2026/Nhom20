@@ -164,32 +164,34 @@ export default function TrangQuanLyDanhGiaBacSi() {
         </div>
       </div>
       <div className="admin-crud-toolbar">
-        <div className="admin-crud-search">
-          <span className="material-symbols-outlined">search</span>
-          <input
-            className="form-control"
-            value={search}
+        <div className="d-flex flex-wrap align-items-center gap-3 w-100">
+          <div className="admin-crud-search">
+            <span className="material-symbols-outlined">search</span>
+            <input
+              className="form-control"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Tìm bệnh nhân, bác sĩ hoặc nội dung..."
+            />
+          </div>
+          <select
+            className="form-select"
+            style={{ maxWidth: 230 }}
+            value={status}
             onChange={(event) => {
-              setSearch(event.target.value);
+              setStatus(event.target.value as DoctorReviewStatus | '');
               setPage(1);
             }}
-            placeholder="Tìm bệnh nhân, bác sĩ hoặc nội dung..."
-          />
+          >
+            <option value="">Tất cả trạng thái</option>
+            <option value="CHO_DUYET">Chờ duyệt</option>
+            <option value="DA_HIEN_THI">Đang hiển thị</option>
+            <option value="DA_AN">Đã ẩn</option>
+          </select>
         </div>
-        <select
-          className="form-select"
-          style={{ maxWidth: 230 }}
-          value={status}
-          onChange={(event) => {
-            setStatus(event.target.value as DoctorReviewStatus | '');
-            setPage(1);
-          }}
-        >
-          <option value="">Tất cả trạng thái</option>
-          <option value="CHO_DUYET">Chờ duyệt</option>
-          <option value="DA_HIEN_THI">Đang hiển thị</option>
-          <option value="DA_AN">Đã ẩn</option>
-        </select>
       </div>
       {loading && (
         <div className="admin-crud-empty">
