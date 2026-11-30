@@ -106,7 +106,6 @@ export default function TrangQuanLyChatboxAI() {
         <div className="chat-admin-sessions">
           <div className="chat-admin-section-heading">
             <div><h2>Phiên hội thoại</h2><p>{meta.total} phiên phù hợp với bộ lọc hiện tại</p></div>
-            <div className="chat-admin-health"><span className="chat-admin-dot" /> AI thành công {overview?.successfulRunCount ?? 0} · lỗi {overview?.failedRunCount ?? 0}</div>
           </div>
           <div className="chat-admin-filters">
             <label className="chat-admin-search">
@@ -185,7 +184,12 @@ export default function TrangQuanLyChatboxAI() {
         </div>
         <aside className="chat-admin-side">
           <section className="chat-admin-side-card"><div className="chat-admin-card-icon"><span className="material-symbols-outlined">groups</span></div><h2>Người đang dùng</h2><div className="chat-admin-stat-line"><span>Khách vãng lai</span><strong>{overview?.guestSessionCount ?? 0}</strong></div><div className="chat-admin-stat-line"><span>Bệnh nhân đăng nhập</span><strong>{overview?.patientSessionCount ?? 0}</strong></div></section>
-          <section className="chat-admin-side-card"><div className="chat-admin-card-icon is-green"><span className="material-symbols-outlined">monitoring</span></div><h2>Trạng thái AI hôm nay</h2><div className="chat-admin-stat-line"><span>Phản hồi thành công</span><strong className="text-success">{overview?.successfulRunCount ?? 0}</strong></div><div className="chat-admin-stat-line"><span>Lần phản hồi lỗi</span><strong className={overview?.failedRunCount ? 'text-danger' : ''}>{overview?.failedRunCount ?? 0}</strong></div><p className="chat-admin-side-note">Số liệu được ghi trực tiếp từ lịch sử chạy AI, không phải dữ liệu mẫu.</p></section>
+          <section className="chat-admin-side-card">
+            <div className="chat-admin-card-icon is-green"><span className="material-symbols-outlined">monitoring</span></div>
+            <h2>Trạng thái AI hôm nay</h2>
+            <div className="chat-admin-stat-line"><span>Phản hồi thành công</span><strong className="text-success">{overview?.successfulRunCount ?? 0}</strong></div>
+            <div className="chat-admin-stat-line"><span>Lần phản hồi lỗi</span><strong className={overview?.failedRunCount ? 'text-danger' : ''}>{overview?.failedRunCount ?? 0}</strong></div>
+          </section>
           <section className="chat-admin-side-card chat-admin-scope"><span className="material-symbols-outlined">shield</span><div><strong>Chỉ dành cho quản trị viên</strong><p>Trang này chỉ theo dõi vận hành; không can thiệp nội dung hoặc tồn kho.</p></div></section>
         </aside>
       </section>

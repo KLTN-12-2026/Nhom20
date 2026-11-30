@@ -57,11 +57,10 @@
 .chat-admin-metric strong { display: block; margin-top: .16rem; font-size: 1.55rem; line-height: 1; letter-spacing: -.04em; }
 .chat-admin-workbench { display: grid; gap: 1rem; }
 .chat-admin-sessions { min-width: 0; overflow: hidden; }
-.chat-admin-section-heading { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; padding: 1.1rem 1.15rem .85rem; border-bottom: 1px solid var(--sc-outline-variant); }
+.chat-admin-section-heading { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 1.1rem 1.15rem .85rem; border-bottom: 1px solid var(--sc-outline-variant); }
 .chat-admin-section-heading h2, .chat-admin-side-card h2 { margin: 0; font-size: 1.02rem; font-weight: 750; }
 .chat-admin-section-heading p { margin: .22rem 0 0; color: var(--sc-on-surface-variant); font-size: .86rem; }
-.chat-admin-health { flex: 0 0 auto; padding-top: .1rem; color: var(--sc-on-surface-variant); font-size: .8rem; white-space: nowrap; }
-.chat-admin-dot { display: inline-block; width: 7px; height: 7px; margin-right: .3rem; background: var(--sc-success); border-radius: 50%; }
+.chat-admin-health { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; flex: 0 0 auto; }
 .chat-admin-filters { display: grid; grid-template-columns: 1fr; gap: .65rem; padding: .85rem 1.15rem; background: var(--sc-surface-container-low); border-bottom: 1px solid var(--sc-outline-variant); }
 .chat-admin-search { display: flex; align-items: center; min-width: 0; padding-inline: .75rem; background: var(--sc-surface-container-lowest); border: 1px solid var(--sc-outline-variant); border-radius: 9px; }
 .chat-admin-search:focus-within { outline: 3px solid color-mix(in srgb, var(--sc-primary) 26%, transparent); border-color: var(--sc-primary); }
