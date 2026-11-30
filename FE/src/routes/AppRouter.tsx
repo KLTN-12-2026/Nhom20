@@ -21,11 +21,11 @@ import AdminRouteGuard from './AdminRouteGuard';
 import RoleRouteGuard from './RoleRouteGuard';
 import DepartmentHeadRouteGuard from './DepartmentHeadRouteGuard';
 
-const TrangQuanLyBacSi = lazy(() => import('@/modules/bac-si').then(module => ({ default: module.TrangQuanLyBacSi })));
+const TrangQuanLyBacSi = lazy(() => import('@/modules/bac-si/pages/admin/TrangQuanLyBacSi'));
 
 const TrangTongQuanBacSi = lazy(() => import('@/modules/bac-si/pages/bac-si/TrangTongQuanBacSi'));
 
-const TrangQuanLyBenhNhan = lazy(() => import('@/modules/benh-nhan').then(module => ({ default: module.TrangQuanLyBenhNhan })));
+const TrangQuanLyBenhNhan = lazy(() => import('@/modules/benh-nhan/pages/admin/TrangQuanLyBenhNhan'));
 const TrangHoSoBenhNhanTruongKhoa = lazy(() => import('@/modules/benh-nhan/pages/bac-si/TrangHoSoBenhNhanTruongKhoa'));
 
 const TrangBenhNhanThuNgan = lazy(() => import('@/modules/benh-nhan/pages/thu-ngan/TrangBenhNhanThuNgan'));
@@ -40,7 +40,7 @@ const TrangDuyetLichLamViec = lazy(() => import('@/modules/ca-lam-viec/pages/bac
 const TrangDuyetLichLamViecThuNgan = lazy(() => import('@/modules/ca-lam-viec/pages/thu-ngan/TrangDuyetLichLamViecThuNgan'));
 const TrangLichLamViecThuNgan = lazy(() => import('@/modules/ca-lam-viec/pages/thu-ngan/TrangLichLamViecThuNgan'));
 
-const TrangQuanLyChuyenKhoa = lazy(() => import('@/modules/chuyen-khoa').then(module => ({ default: module.TrangQuanLyChuyenKhoa })));
+const TrangQuanLyChuyenKhoa = lazy(() => import('@/modules/chuyen-khoa/pages/admin/TrangQuanLyChuyenKhoa'));
 
 const TrangHangDoiKham = lazy(() => import('@/modules/hang-cho/pages/bac-si/TrangHangDoiKham'));
 
@@ -50,14 +50,14 @@ const TrangKhamBenh = lazy(() => import('@/modules/kham-benh/pages/bac-si/TrangK
 
 const TrangLichSuKham = lazy(() => import('@/modules/kham-benh/pages/bac-si/TrangLichSuKham'));
 
-const TrangQuanLyLichHen = lazy(() => import('@/modules/lich-hen').then(module => ({ default: module.TrangQuanLyLichHen })));
-const TrangDatLich = lazy(() => import('@/modules/lich-hen').then(module => ({ default: module.TrangDatLich })));
+const TrangQuanLyLichHen = lazy(() => import('@/modules/lich-hen/pages/admin/TrangQuanLyLichHen'));
+const TrangDatLich = lazy(() => import('@/modules/lich-hen/pages/benh-nhan/TrangDatLich'));
 
 const TrangLichKham = lazy(() => import('@/modules/lich-hen/pages/bac-si/TrangLichKham'));
 
 const TrangLichHenThuNgan = lazy(() => import('@/modules/lich-hen/pages/thu-ngan/TrangLichHenThuNgan'));
 
-const TrangNhatKyHeThong = lazy(() => import('@/modules/nhat-ky-he-thong').then(module => ({ default: module.TrangNhatKyHeThong })));
+const TrangNhatKyHeThong = lazy(() => import('@/modules/nhat-ky-he-thong/pages/admin/TrangNhatKyHeThong'));
 
 const TrangQuanLyNguoiDung = lazy(() => import('@/modules/nguoi-dung/pages/admin/TrangQuanLyNguoiDung'));
 
@@ -76,7 +76,7 @@ const TrangLichSuCapThuoc = lazy(() => import('@/modules/cap-thuoc/pages/duoc-si
 const TrangLichLamViecDuocSi = lazy(() => import('@/modules/ca-lam-viec/pages/duoc-si/TrangLichLamViecDuocSi'));
 const TrangDuyetLichLamViecDuocSi = lazy(() => import('@/modules/ca-lam-viec/pages/duoc-si/TrangDuyetLichLamViecDuocSi'));
 
-const TrangQuanLyKhoThuoc = lazy(() => import('@/modules/thuoc').then(module => ({ default: module.TrangQuanLyKhoThuoc })));
+const TrangQuanLyKhoThuoc = lazy(() => import('@/modules/thuoc/pages/admin/TrangQuanLyKhoThuoc'));
 
 const TrangTiepDonBenhNhan = lazy(() => import('@/modules/tiep-don/pages/thu-ngan/TrangTiepDonBenhNhan'));
 
@@ -86,7 +86,7 @@ const TrangTongQuanThuNgan = lazy(() => import('@/modules/tiep-don/pages/thu-nga
 
 const TrangChu = lazy(() => import('@/modules/trang-chu/pages/TrangChu'));
 
-const TrangVaiTroPhanQuyen = lazy(() => import('@/modules/vai-tro').then(module => ({ default: module.TrangVaiTroPhanQuyen })));
+const TrangVaiTroPhanQuyen = lazy(() => import('@/modules/vai-tro/pages/admin/TrangVaiTroPhanQuyen'));
 
 const TrangDangNhap = lazy(() => import('@/modules/xac-thuc/pages/TrangDangNhap'));
 
@@ -99,7 +99,7 @@ const TrangXacMinhEmail = lazy(() => import('@/modules/xac-thuc/pages/TrangXacMi
 const TrangDichVu = lazy(() => import('@/modules/dich-vu/pages/TrangDichVu'));
 
 const TrangQuanLyDichVu = lazy(() => import('@/modules/dich-vu/pages/admin/TrangQuanLyDichVu'));
-const TrangBaoCaoThongKe = lazy(() => import('@/modules/bao-cao-thong-ke').then(module => ({ default: module.TrangBaoCaoThongKe })));
+const TrangBaoCaoThongKe = lazy(() => import('@/modules/bao-cao-thong-ke/pages/admin/TrangBaoCaoThongKe'));
 const TrangTongQuanAdmin = lazy(() => import('@/modules/bao-cao-thong-ke/pages/admin/TrangTongQuanAdmin'));
 const TrangQuanLyDanhGiaBacSi = lazy(() => import('@/modules/danh-gia-bac-si/pages/admin/TrangQuanLyDanhGiaBacSi'));
 const TrangQuanLyChatboxAI = lazy(() => import('@/modules/chat-ai/pages/admin/TrangQuanLyChatboxAI'));

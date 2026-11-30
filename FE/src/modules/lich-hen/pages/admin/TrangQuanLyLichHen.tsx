@@ -204,68 +204,79 @@ export default function TrangQuanLyLichHen() {
         </div>
       </div>
 
-      <section className="appointment-admin__filters">
-        <label>
-          <span className="material-symbols-outlined">search</span>
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                setFilters((current) => ({ ...current, search: searchInput }));
-                setPage(1);
-              }
-            }}
-            placeholder="Mã lịch, tên hoặc số điện thoại..."
-          />
-        </label>
-        <select
-          value={filters.doctorId}
-          onChange={(event) =>
-            handleFilterChange('doctorId', event.target.value)
-          }
-          disabled={isLoadingDoctors}
-        >
-          <option value="">
-            {isLoadingDoctors ? 'Đang tải bác sĩ...' : 'Tất cả bác sĩ'}
-          </option>
-          {sortedDoctors.map((doctor) => (
-            <option value={doctor.id} key={doctor.id}>
-              BS. {doctor.fullName}
+      <div className="admin-crud-toolbar">
+        <div className="d-flex flex-wrap align-items-center gap-3 w-100">
+          <div className="admin-crud-search flex-grow-1">
+            <span className="material-symbols-outlined">search</span>
+            <input
+              className="form-control"
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  setFilters((current) => ({ ...current, search: searchInput }));
+                  setPage(1);
+                }
+              }}
+              placeholder="Mã lịch, tên hoặc số điện thoại..."
+            />
+          </div>
+          <select
+            className="form-select flex-shrink-0"
+            style={{ flex: 1, minWidth: 140 }}
+            value={filters.doctorId}
+            onChange={(event) =>
+              handleFilterChange('doctorId', event.target.value)
+            }
+            disabled={isLoadingDoctors}
+          >
+            <option value="">
+              {isLoadingDoctors ? 'Đang tải bác sĩ...' : 'Tất cả bác sĩ'}
             </option>
-          ))}
-        </select>
-        <select
-          value={filters.specialtyId}
-          onChange={(event) =>
-            handleFilterChange('specialtyId', event.target.value)
-          }
-        >
-          <option value="">Tất cả chuyên khoa</option>
-          {specialties.map((specialty) => (
-            <option value={specialty.id} key={specialty.id}>{specialty.name}</option>
-          ))}
-        </select>
-        <input
-          type="date"
-          value={filters.date}
-          onChange={(event) =>
-            handleFilterChange('date', event.target.value)
-          }
-        />
-        <select
-          value={filters.status}
-          onChange={(event) =>
-            handleFilterChange('status', event.target.value)
-          }
-        >
-          <option value="">Tất cả trạng thái</option>
-          {STATUS_OPTIONS.map((status) => (
-            <option value={status.value} key={status.value}>{status.label}</option>
-          ))}
-        </select>
-      </section>
+            {sortedDoctors.map((doctor) => (
+              <option value={doctor.id} key={doctor.id}>
+                BS. {doctor.fullName}
+              </option>
+            ))}
+          </select>
+          <select
+            className="form-select flex-shrink-0"
+            style={{ flex: 1, minWidth: 140 }}
+            value={filters.specialtyId}
+            onChange={(event) =>
+              handleFilterChange('specialtyId', event.target.value)
+            }
+          >
+            <option value="">Tất cả chuyên khoa</option>
+            {specialties.map((specialty) => (
+              <option value={specialty.id} key={specialty.id}>{specialty.name}</option>
+            ))}
+          </select>
+          <input
+            className="form-control flex-shrink-0"
+            style={{ flex: 1, minWidth: 140 }}
+            type="date"
+            value={filters.date}
+            onChange={(event) =>
+              handleFilterChange('date', event.target.value)
+            }
+          />
+          <select
+            className="form-select flex-shrink-0"
+            style={{ flex: 1, minWidth: 140 }}
+            value={filters.status}
+            onChange={(event) =>
+              handleFilterChange('status', event.target.value)
+            }
+          >
+            <option value="">Tất cả trạng thái</option>
+            {STATUS_OPTIONS.map((status) => (
+              <option value={status.value} key={status.value}>{status.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
 
       {isLoading && appointments.length === 0 && (
         <div className="admin-crud-empty">

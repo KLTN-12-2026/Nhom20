@@ -116,7 +116,7 @@ export default function TrangNhatKyHeThong() {
   };
 
   return (
-    <div className="admin-crud-page system-log-page">
+    <div className="admin-crud-page">
       <div className="system-log-heading">
         <div>
           <div className="system-log-eyebrow">
@@ -135,11 +135,23 @@ export default function TrangNhatKyHeThong() {
         </div>
       </div>
 
-      <div className="system-log-filters">
-        <div className="system-log-filter">
-          <span className="material-symbols-outlined">calendar_today</span>
+      <div className="admin-crud-toolbar">
+        <div className="d-flex flex-wrap align-items-center gap-3 w-100">
+          <div className="admin-crud-search flex-grow-1">
+            <span className="material-symbols-outlined">person_search</span>
+            <input
+              type="search"
+              className="form-control"
+              value={searchTerm}
+              onChange={(event) =>
+                changeFilter(() => setSearchTerm(event.target.value))
+              }
+              placeholder="Tìm người dùng, email hoặc hành động..."
+            />
+          </div>
           <select
-            className="form-select"
+            className="form-select flex-shrink-0"
+            style={{ flex: 1, minWidth: 160 }}
             value={timeFilter}
             onChange={(event) =>
               changeFilter(() => setTimeFilter(event.target.value))
@@ -150,25 +162,9 @@ export default function TrangNhatKyHeThong() {
             <option value="TODAY">Hôm nay</option>
             <option value="SEVEN_DAYS">7 ngày qua</option>
           </select>
-        </div>
-
-        <div className="system-log-filter system-log-filter--search">
-          <span className="material-symbols-outlined">person_search</span>
-          <input
-            type="search"
-            className="form-control"
-            value={searchTerm}
-            onChange={(event) =>
-              changeFilter(() => setSearchTerm(event.target.value))
-            }
-            placeholder="Tìm người dùng, email hoặc hành động..."
-          />
-        </div>
-
-        <div className="system-log-filter">
-          <span className="material-symbols-outlined">filter_list</span>
           <select
-            className="form-select"
+            className="form-select flex-shrink-0"
+            style={{ flex: 1, minWidth: 160 }}
             value={moduleFilter}
             onChange={(event) =>
               changeFilter(() => setModuleFilter(event.target.value))

@@ -130,21 +130,36 @@ export default function TrangQuanLyDanhGiaBacSi() {
       </div>
       <div className="row g-3 mb-4">
         <div className="col-md-4">
-          <div className="admin-crud-card">
-            <small className="text-secondary">Chờ duyệt</small>
-            <strong className="d-block fs-3 text-warning-emphasis">{totals.pending}</strong>
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0 bg-warning bg-opacity-10 text-warning-emphasis">
+              <span className="material-symbols-outlined">schedule</span>
+            </span>
+            <div>
+              <small className="text-secondary">Chờ duyệt</small>
+              <strong className="d-block fs-3 text-warning-emphasis">{totals.pending}</strong>
+            </div>
           </div>
         </div>
         <div className="col-md-4">
-          <div className="admin-crud-card">
-            <small className="text-secondary">Đang hiển thị</small>
-            <strong className="d-block fs-3 text-success">{totals.visible}</strong>
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0 bg-success bg-opacity-10 text-success">
+              <span className="material-symbols-outlined">visibility</span>
+            </span>
+            <div>
+              <small className="text-secondary">Đang hiển thị</small>
+              <strong className="d-block fs-3 text-success">{totals.visible}</strong>
+            </div>
           </div>
         </div>
         <div className="col-md-4">
-          <div className="admin-crud-card">
-            <small className="text-secondary">Đã ẩn</small>
-            <strong className="d-block fs-3 text-secondary">{totals.hidden}</strong>
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0 bg-secondary bg-opacity-10 text-secondary">
+              <span className="material-symbols-outlined">visibility_off</span>
+            </span>
+            <div>
+              <small className="text-secondary">Đã ẩn</small>
+              <strong className="d-block fs-3 text-secondary">{totals.hidden}</strong>
+            </div>
           </div>
         </div>
       </div>
