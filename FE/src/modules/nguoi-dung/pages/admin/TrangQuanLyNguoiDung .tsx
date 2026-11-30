@@ -375,15 +375,15 @@ export default function TrangQuanLyNguoiDung() {
           <div className="table-responsive">
             <table
               className="table admin-management-table admin-management-table--users align-middle mb-0"
-              style={{ tableLayout: 'fixed', minWidth: '1120px', width: '100%' }}
+              style={{ tableLayout: 'fixed', minWidth: '1160px', width: '100%' }}
             >
               <colgroup>
+                <col style={{ width: '19%' }} />
                 <col style={{ width: '20%' }} />
-                <col style={{ width: '22%' }} />
                 <col style={{ width: '10%' }} />
-                <col style={{ width: '14%' }} />
-                <col style={{ width: '11%' }} />
-                <col style={{ width: '23%' }} />
+                <col style={{ width: '13%' }} />
+                <col style={{ width: '10%' }} />
+                <col style={{ width: '28%' }} />
               </colgroup>
               <thead>
                 <tr>
