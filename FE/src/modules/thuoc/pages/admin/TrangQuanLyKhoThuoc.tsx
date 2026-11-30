@@ -1,7 +1,9 @@
 import {
   Fragment,
+  useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type FormEvent,
@@ -136,11 +138,26 @@ export default function TrangQuanLyKhoThuoc() {
   const { showToast } = useAppToast();
   const [activeTab, setActiveTab] = useState<MedicineTab>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | MedicineStatus>(
     'ALL',
   );
   const [page, setPage] = useState(1);
+
+  const debounceTimer = useRef<ReturnType<typeof setTimeout>>(null);
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchTerm(value);
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    debounceTimer.current = setTimeout(() => {
+      setPage(1);
+      setDebouncedSearch(value);
+    }, 300);
+  }, []);
+  useEffect(() => () => {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+  }, []);
+
   const {
     medicines,
     medicineOptions,
@@ -159,10 +176,11 @@ export default function TrangQuanLyKhoThuoc() {
     removeImage,
     isUploadingImage,
     refresh,
+    loadMedicineOptions,
   } = useMedicines({
     page,
     limit: MEDICINES_PER_PAGE,
-    search: searchTerm.trim() || undefined,
+    search: debouncedSearch.trim() || undefined,
     group: groupFilter !== 'ALL' ? groupFilter : undefined,
     status: statusFilter !== 'ALL' ? statusFilter : undefined,
     tab: activeTab !== 'ALL' ? activeTab : undefined,
@@ -222,6 +240,7 @@ export default function TrangQuanLyKhoThuoc() {
 
   const openStockInModal = (medicine?: Medicine) => {
     if (isAdmin) return;
+    void loadMedicineOptions();
     const target =
       medicine ??
       medicineOptions[0];
@@ -360,40 +379,61 @@ export default function TrangQuanLyKhoThuoc() {
         </div>
       </header>
 
-      <section className="medicine-inventory__stats">
-        <article>
-          <span className="material-symbols-outlined">medication</span>
-          <div>
-            <small>Tổng mặt hàng</small>
-            <strong>{meta.stats.total}</strong>
+      <section className="row g-3 mb-4">
+        <div className="col-md-6 col-xl-3">
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0">
+              <span className="material-symbols-outlined">medication</span>
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <small className="text-secondary">Tổng mặt hàng</small>
+              <strong className="d-block fs-3">{meta.stats.total}</strong>
+            </div>
           </div>
-        </article>
-        <article
-          className="is-warning"
-          style={{ cursor: 'pointer' }}
-          onClick={() => resetPageAnd(() => setActiveTab('EXPIRED_SOON'))}
-          title="Bấm để xem danh sách thuốc sắp hết hạn"
-        >
-          <span className="material-symbols-outlined">event_busy</span>
-          <div>
-            <small>Sắp hết hạn</small>
-            <strong>{meta.stats.expiringSoon}</strong>
+        </div>
+        <div className="col-md-6 col-xl-3">
+          <div
+            className="admin-crud-card d-flex align-items-center gap-3"
+            style={{ cursor: 'pointer' }}
+            onClick={() => resetPageAnd(() => setActiveTab('EXPIRED_SOON'))}
+            title="Bấm để xem danh sách thuốc sắp hết hạn"
+          >
+            <span className="admin-crud-icon flex-shrink-0 bg-warning bg-opacity-10 text-warning-emphasis">
+              <span className="material-symbols-outlined">event_busy</span>
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <small className="text-secondary">Sắp hết hạn</small>
+              <strong className="d-block fs-3 text-warning-emphasis">{meta.stats.expiringSoon}</strong>
+            </div>
           </div>
-        </article>
-        <article>
-          <span className="material-symbols-outlined">payments</span>
-          <div>
-            <small>Giá trị tồn kho</small>
-            <strong>{formatCurrency(meta.stats.inventoryValue)}</strong>
+        </div>
+        <div className="col-md-6 col-xl-3">
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0">
+              <span className="material-symbols-outlined">payments</span>
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <small className="text-secondary">Giá trị tồn kho</small>
+              <strong
+                className="d-block fs-3 text-truncate"
+                title={formatCurrency(meta.stats.inventoryValue)}
+              >
+                {formatCurrency(meta.stats.inventoryValue)}
+              </strong>
+            </div>
           </div>
-        </article>
-        <article className="is-success">
-          <span className="material-symbols-outlined">science</span>
-          <div>
-            <small>Hoạt chất</small>
-            <strong>{meta.stats.activeIngredients}</strong>
+        </div>
+        <div className="col-md-6 col-xl-3">
+          <div className="admin-crud-card d-flex align-items-center gap-3">
+            <span className="admin-crud-icon flex-shrink-0 bg-success bg-opacity-10 text-success">
+              <span className="material-symbols-outlined">science</span>
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <small className="text-secondary">Hoạt chất</small>
+              <strong className="d-block fs-3 text-success">{meta.stats.activeIngredients}</strong>
+            </div>
           </div>
-        </article>
+        </div>
       </section>
 
       <section className="medicine-inventory__filters">
@@ -403,9 +443,7 @@ export default function TrangQuanLyKhoThuoc() {
             className="form-control"
             value={searchTerm}
             placeholder="Tìm theo mã hoặc tên thuốc..."
-            onChange={(event) =>
-              resetPageAnd(() => setSearchTerm(event.target.value))
-            }
+            onChange={(event) => handleSearchChange(event.target.value)}
           />
         </label>
         <select
@@ -435,27 +473,20 @@ export default function TrangQuanLyKhoThuoc() {
           <option value="DANG_HOAT_DONG">Đang kinh doanh</option>
           <option value="NGUNG_HOAT_DONG">Ngừng kinh doanh</option>
         </select>
+        <select
+          className="form-select"
+          value={activeTab}
+          onChange={(event) =>
+            resetPageAnd(() => setActiveTab(event.target.value as MedicineTab))
+          }
+        >
+          <option value="ALL">Tất cả hạn dùng</option>
+          <option value="EXPIRED_SOON">Sắp hết hạn</option>
+          <option value="EXPIRED">Đã hết hạn</option>
+        </select>
       </section>
 
       <section className="medicine-inventory__card">
-        <div className="medicine-inventory__tabs">
-          {[
-            ['ALL', 'Tất cả'],
-            ['EXPIRED_SOON', 'Sắp hết hạn'],
-            ['EXPIRED', 'Đã hết hạn'],
-          ].map(([value, label]) => (
-            <button
-              type="button"
-              key={value}
-              className={activeTab === value ? 'active' : ''}
-              onClick={() =>
-                resetPageAnd(() => setActiveTab(value as MedicineTab))
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
 
         {error && (
           <div className="medicine-inventory__state text-danger">
@@ -475,17 +506,17 @@ export default function TrangQuanLyKhoThuoc() {
           <div className="table-responsive">
             <table
               className="table medicine-inventory__table mb-0"
-              style={{ tableLayout: 'fixed', minWidth: '1100px', width: '100%' }}
+              style={{ tableLayout: 'fixed', minWidth: '1140px', width: '100%' }}
             >
               <colgroup>
-                <col style={{ width: '21%' }} />
+                <col style={{ width: '19%' }} />
+                <col style={{ width: '8.5%' }} />
+                <col style={{ width: '13%' }} />
                 <col style={{ width: '9%' }} />
-                <col style={{ width: '16%' }} />
-                <col style={{ width: '6%' }} />
-                <col style={{ width: '5%' }} />
                 <col style={{ width: '8%' }} />
-                <col style={{ width: '15%' }} />
-                <col style={{ width: '20%' }} />
+                <col style={{ width: '10.5%' }} />
+                <col style={{ width: '11%' }} />
+                <col style={{ width: '21%' }} />
               </colgroup>
               <thead>
                 <tr>

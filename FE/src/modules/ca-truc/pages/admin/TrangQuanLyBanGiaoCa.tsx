@@ -46,6 +46,8 @@ export default function TrangQuanLyBanGiaoCa() {
   const [rows, setRows] = useState<Handover[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [dateFilter, setDateFilter] = useState('');
   const [page, setPage] = useState(1);
 
   const loadData = () => {
@@ -65,13 +67,20 @@ export default function TrangQuanLyBanGiaoCa() {
 
   const filteredRows = useMemo(() => {
     const keyword = search.trim().toLowerCase();
-    if (!keyword) return rows;
-    return rows.filter((row) =>
-      row.sender.toLowerCase().includes(keyword) ||
-      (row.receiver && row.receiver.toLowerCase().includes(keyword)) ||
-      row.shift.toLowerCase().includes(keyword)
-    );
-  }, [search, rows]);
+    return rows.filter((row) => {
+      if (keyword && !(
+        row.sender.toLowerCase().includes(keyword) ||
+        (row.receiver && row.receiver.toLowerCase().includes(keyword)) ||
+        row.shift.toLowerCase().includes(keyword)
+      )) return false;
+      if (statusFilter && row.status !== statusFilter) return false;
+      if (dateFilter) {
+        const rowDate = (row.submittedAt || row.createdAt).slice(0, 10);
+        if (rowDate !== dateFilter) return false;
+      }
+      return true;
+    });
+  }, [search, statusFilter, dateFilter, rows]);
 
   const totalPages = Math.max(
     1,
@@ -106,22 +115,49 @@ export default function TrangQuanLyBanGiaoCa() {
           <p className="admin-management-eyebrow">Hoạt động ca làm</p>
           <h1>THEO DÕI BÀN GIAO CA</h1>
           <p className="admin-management-description">
-            Theo dõi các ca đã lưu nháp và gửi bàn giao của lễ tân / thu ngân.
+            Theo dõi các ca đã lưu nháp và gửi bàn giao của Lễ tân / Thu ngân.
           </p>
         </div>
       </div>
 
       <div className="admin-crud-toolbar">
-        <div className="admin-crud-search">
-          <span className="material-symbols-outlined">search</span>
-          <input
-            className="form-control"
-            value={search}
+        <div className="d-flex flex-wrap align-items-center gap-3 w-100">
+          <div className="admin-crud-search flex-grow-1">
+            <span className="material-symbols-outlined">search</span>
+            <input
+              className="form-control"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Tìm người bàn giao, người nhận..."
+            />
+          </div>
+          <select
+            className="form-select flex-shrink-0"
+            style={{ flex: 1, minWidth: 160 }}
+            value={statusFilter}
             onChange={(event) => {
-              setSearch(event.target.value);
+              setStatusFilter(event.target.value);
               setPage(1);
             }}
-            placeholder="Tìm người bàn giao, người nhận..."
+          >
+            <option value="">Tất cả trạng thái</option>
+            <option value="BAN_NHAP">Bản nháp</option>
+            <option value="CHO_XAC_NHAN">Chờ xác nhận</option>
+            <option value="DA_BAN_GIAO">Đã bàn giao</option>
+          </select>
+          <input
+            className="form-control flex-shrink-0"
+            style={{ flex: 1, minWidth: 160 }}
+            type="date"
+            value={dateFilter}
+            title="Lọc theo ngày bàn giao"
+            onChange={(event) => {
+              setDateFilter(event.target.value);
+              setPage(1);
+            }}
           />
         </div>
       </div>

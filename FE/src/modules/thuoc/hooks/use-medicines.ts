@@ -91,6 +91,7 @@ export function useMedicines(filters: MedicineQuery = {}) {
   }, [fetchMedicines]);
 
   const fetchMedicineOptions = useCallback(async () => {
+    if (medicineOptions.length > 0) return;
     try {
       const response = await medicineApi.getAll({ limit: 100 });
       setMedicineOptions(
@@ -107,11 +108,7 @@ export function useMedicines(filters: MedicineQuery = {}) {
         'danger',
       );
     }
-  }, [showToast]);
-
-  useEffect(() => {
-    void fetchMedicineOptions();
-  }, [fetchMedicineOptions]);
+  }, [showToast, medicineOptions.length]);
 
   const create = async (data: CreateMedicineDto) => {
     try {
@@ -239,5 +236,6 @@ export function useMedicines(filters: MedicineQuery = {}) {
     removeImage,
     isUploadingImage,
     refresh: fetchMedicines,
+    loadMedicineOptions: fetchMedicineOptions,
   };
 }

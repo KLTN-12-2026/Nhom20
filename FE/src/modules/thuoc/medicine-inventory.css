@@ -135,13 +135,9 @@
 
 .medicine-inventory__filters {
   display: grid;
-  grid-template-columns: minmax(280px, 1.5fr) minmax(190px, 0.8fr) minmax(190px, 0.8fr);
+  grid-template-columns: minmax(260px, 1.5fr) repeat(3, minmax(170px, 0.8fr));
   gap: 12px;
   margin-bottom: 20px;
-  padding: 14px;
-  border: 1px solid #d0d5dd;
-  border-radius: 12px;
-  background: #fff;
 }
 
 .medicine-inventory__filters .form-control,
@@ -215,7 +211,7 @@
 }
 
 .medicine-inventory__table th {
-  padding: 14px 16px;
+  padding: 14px 12px;
   border-bottom: 1px solid #bfc8d8;
   color: #1d2939;
   background: #edf1f7;
@@ -227,12 +223,22 @@
 }
 
 .medicine-inventory__table td {
-  padding: 13px 16px;
+  padding: 13px 12px;
   border-color: #e0e4eb;
   color: #344054;
   font-size: 14px;
   font-weight: 500;
   vertical-align: middle;
+}
+
+.medicine-inventory__table th:first-child,
+.medicine-inventory__table td:first-child {
+  padding-left: 18px;
+}
+
+.medicine-inventory__table th:last-child,
+.medicine-inventory__table td:last-child {
+  padding-right: 18px;
 }
 
 .medicine-inventory__table tbody tr:hover {
@@ -609,6 +615,7 @@
     justify-content: flex-start;
   }
 
+  .medicine-inventory__filters,
   .medicine-inventory__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

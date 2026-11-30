@@ -20,12 +20,26 @@ export default function RoleRouteGuard({
   const user = useAuthStore((state) => state.user);
   const setSession = useAuthStore((state) => state.setSession);
   const clearSession = useAuthStore((state) => state.clearSession);
-  const [verification, setVerification] = useState<VerificationState>(
-    accessToken ? 'checking' : 'invalid',
-  );
   const allowedRoleKey = [...allowedRoles].sort().join(',');
 
+  // Nếu đã có user trong store, tin tưởng luôn — không cần gọi lại API.
+  const alreadyValid = Boolean(
+    accessToken &&
+      user &&
+      user.roles.some((role) => allowedRoleKey.split(',').includes(role)),
+  );
+
+  const [verification, setVerification] = useState<VerificationState>(
+    alreadyValid ? 'valid' : accessToken ? 'checking' : 'invalid',
+  );
+
   useEffect(() => {
+    // Đã xác thực rồi thì bỏ qua, không gọi API nữa.
+    if (alreadyValid) {
+      setVerification('valid');
+      return;
+    }
+
     let active = true;
 
     if (!accessToken) {
@@ -55,7 +69,7 @@ export default function RoleRouteGuard({
     return () => {
       active = false;
     };
-  }, [accessToken, allowedRoleKey, clearSession, setSession]);
+  }, [accessToken, allowedRoleKey, alreadyValid, clearSession, setSession]);
 
   if (verification === 'checking') {
     return (
@@ -79,4 +93,3 @@ export default function RoleRouteGuard({
 
   return children;
 }
-

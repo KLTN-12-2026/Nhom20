@@ -1,7 +1,7 @@
 .system-log-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 8px;
 }
 
 .system-log-heading {
@@ -9,6 +9,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  margin-bottom: 24px;
 }
 
 .system-log-heading h1 {
@@ -41,12 +42,9 @@
 
 .system-log-filters {
   display: grid;
-  grid-template-columns: minmax(180px, 0.8fr) minmax(280px, 1.8fr) minmax(200px, 1fr);
+  grid-template-columns: minmax(280px, 1.8fr) minmax(180px, 0.8fr) minmax(200px, 1fr);
   gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--sc-outline-variant);
-  border-radius: 12px;
-  background: var(--sc-surface-container-lowest);
+  padding: 0;
 }
 
 .system-log-filter {
@@ -205,7 +203,6 @@
 
   .system-log-filter--search {
     grid-column: 1 / -1;
-    grid-row: 1;
   }
 
   .system-log-footer {
