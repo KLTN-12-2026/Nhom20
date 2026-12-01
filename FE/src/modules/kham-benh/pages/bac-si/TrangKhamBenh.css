@@ -300,9 +300,31 @@
   border-radius: var(--exam-radius-sm);
 }
 
-.doctor-examination-page .doctor-safety-alert__body strong,
-.doctor-examination-page .doctor-allergy-facts dt {
+.doctor-examination-page .doctor-safety-alert--caution {
+  background: var(--exam-warning-soft);
+  border-color: color-mix(in srgb, var(--exam-warning) 35%, var(--exam-surface));
+  border-radius: var(--exam-radius-sm);
+}
+
+.doctor-examination-page .doctor-safety-alert--info {
+  background: var(--exam-soft-blue);
+  border-color: var(--exam-line-strong);
+  border-radius: var(--exam-radius-sm);
+}
+
+.doctor-examination-page .doctor-safety-alert--critical .doctor-safety-alert__body strong,
+.doctor-examination-page .doctor-safety-alert--critical .doctor-allergy-facts dt {
   color: var(--exam-danger);
+}
+
+.doctor-examination-page .doctor-safety-alert--caution .doctor-safety-alert__body strong,
+.doctor-examination-page .doctor-safety-alert--caution .doctor-allergy-facts dt {
+  color: var(--exam-warning);
+}
+
+.doctor-examination-page .doctor-safety-alert--info .doctor-safety-alert__body strong,
+.doctor-examination-page .doctor-safety-alert--info .doctor-allergy-facts dt {
+  color: var(--exam-primary);
 }
 
 .doctor-examination-page .doctor-safety-alert__body p,
