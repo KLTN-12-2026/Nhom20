@@ -413,7 +413,13 @@ export class PrescriptionSafetyService {
       'Xử lý cảnh báo đơn thuốc',
       `${warning.tieuDe}: ${dto.status}`,
     );
-    return updated;
+    return {
+      message:
+        dto.status === TrangThaiXuLyCanhBao.DA_XAC_NHAN
+          ? 'Đã xác nhận cảnh báo'
+          : 'Đã ghi nhận lý do bỏ qua cảnh báo',
+      data: updated,
+    };
   }
 
   async ensureNoPendingCriticalWarning(prescriptionId: number) {

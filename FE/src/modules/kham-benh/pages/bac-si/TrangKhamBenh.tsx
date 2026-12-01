@@ -132,10 +132,6 @@ function ExaminationSession() {
     { medicineId: '', medicineKeyword: '', quantity: '1', dosage: '', frequency: '', days: '1', instructions: '' },
   ]);
   const { medicines, isLoading: isMedicineLoading, error: medicineError } = usePrescriptionMedicines(medicineSearch);
-  const allergyWarnings = useMemo(
-    () => warnings.filter((warning) => warning.type === 'DI_UNG_THUOC'),
-    [warnings],
-  );
 
   // --- Tải thông tin lượt khám theo luotKhamId hoặc tự khôi phục lượt khám đang mở ---
   const luotKhamId = Number(searchParams.get('luotKhamId'));
@@ -323,8 +319,13 @@ function ExaminationSession() {
       }
       if (!silent) showToast(response.data.message || 'Đã lưu nháp hồ sơ khám');
       return true;
-    } catch {
-      if (!silent) showToast('Có lỗi xảy ra khi lưu bản nháp', 'danger');
+    } catch (saveError: unknown) {
+      if (!silent) {
+        showToast(
+          getApiErrorMessage(saveError, 'Có lỗi xảy ra khi lưu bản nháp'),
+          'danger',
+        );
+      }
       return false;
     } finally {
       if (silent) setIsAutoSaving(false);
@@ -467,16 +468,10 @@ function ExaminationSession() {
     setIsSubmitting(true);
     const targetVisitId = luotKhamId || visit.id;
     try {
-      await examinationApi.complete(targetVisitId, payload);
+      const response = await examinationApi.complete(targetVisitId, payload);
       setIsDirty(false);
       clearLocalDraft(targetVisitId, user?.id);
-      const hasPrescription = payload.prescription && payload.prescription.length > 0;
-      showToast(
-        hasPrescription
-          ? 'Đã hoàn tất khám bệnh và chuyển đơn sang bộ phận Dược sĩ'
-          : 'Đã hoàn tất khám và chuyển hóa đơn đến Thu ngân',
-        'success',
-      );
+      showToast(response.data.message || 'Đã hoàn tất lượt khám', 'success');
       navigate('/bac-si/hang-doi');
     } catch (error: any) {
       console.error(error);
@@ -513,17 +508,13 @@ function ExaminationSession() {
     );
     setWarningToDismiss(null);
     setDismissReason('');
-    showToast(
-      status === 'DA_XAC_NHAN'
-        ? 'Đã xác nhận cảnh báo'
-        : 'Đã ghi nhận lý do bỏ qua cảnh báo',
-    );
     try {
-      await examinationApi.resolveWarning(warning.id, { status, reason });
-    } catch (requestError: any) {
+      const response = await examinationApi.resolveWarning(warning.id, { status, reason });
+      showToast(response.data.message || 'Đã cập nhật cảnh báo');
+    } catch (requestError: unknown) {
       setWarnings(previousWarnings);
       showToast(
-        requestError?.response?.data?.message || 'Không thể xử lý cảnh báo',
+        getApiErrorMessage(requestError, 'Không thể xử lý cảnh báo'),
         'danger',
       );
     }
@@ -543,15 +534,23 @@ function ExaminationSession() {
       return next;
     });
     setExplainingWarningId(warningId);
-    showToast('Đang phân tích gợi ý thuốc...', 'info');
     try {
       const response = await examinationApi.getWarningAiSuggestions(luotKhamId, warningId);
       setAiSuggestions((current) => ({
         ...current,
         [warningId]: response.data.data,
       }));
-    } catch {
-      const message = 'Không thể tải gợi ý AI lúc này. Cảnh báo dị ứng vẫn có hiệu lực.';
+      if (response.data.message) {
+        showToast(
+          response.data.message,
+          response.data.data?.status === 'NO_CANDIDATE' ? 'warning' : 'success',
+        );
+      }
+    } catch (requestError: unknown) {
+      const message = getApiErrorMessage(
+        requestError,
+        'Không thể tải gợi ý AI lúc này.',
+      );
       setAiSuggestionMessages((current) => ({ ...current, [warningId]: message }));
       showToast(message, 'danger');
     } finally {
@@ -1062,14 +1061,28 @@ function ExaminationSession() {
               </div>
               {isSafetyChecking && <span className="doctor-safety-panel__loading">Đang kiểm tra...</span>}
             </div>
-            {allergyWarnings.length === 0 && !isSafetyChecking && (
+            {warnings.length === 0 && !isSafetyChecking && (
               <div className="doctor-safety-panel__empty">
                 <span className="material-symbols-outlined">verified_user</span>
-                Chưa phát hiện xung đột dị ứng trong đơn thuốc.
+                Chưa phát hiện cảnh báo an toàn trong đơn thuốc.
               </div>
             )}
             <div className="doctor-safety-panel__list">
-              {allergyWarnings.map((warning) => {
+              {warnings.map((warning) => {
+                const isAllergy = warning.type === 'DI_UNG_THUOC';
+                const severityTone =
+                  warning.severity === 'NGHIEM_TRONG'
+                    ? 'critical'
+                    : warning.severity === 'CAN_THAN'
+                      ? 'caution'
+                      : 'info';
+                const severityLabel =
+                  warning.severity === 'NGHIEM_TRONG'
+                    ? 'Nghiêm trọng'
+                    : warning.severity === 'CAN_THAN'
+                      ? 'Cần thận trọng'
+                      : 'Thông tin';
+                const isReasonRequired = warning.severity === 'NGHIEM_TRONG';
                 const pending = warning.status === 'CHO_XU_LY';
                 const isIgnoring = warningToDismiss?.id === warning.id;
                 const isAnalyzing = explainingWarningId === warning.id;
@@ -1077,30 +1090,53 @@ function ExaminationSession() {
                 const aiMessage = aiSuggestionMessages[warning.id];
                 return (
                   <div className="doctor-warning-group" key={warning.id}>
-                    <article className="doctor-safety-alert doctor-safety-alert--critical">
+                    <article className={`doctor-safety-alert doctor-safety-alert--${severityTone}`}>
                       <div className="doctor-safety-alert__icon">
-                        <span className="material-symbols-outlined">warning</span>
+                        <span className="material-symbols-outlined">
+                          {warning.severity === 'NGHIEM_TRONG' ? 'warning' : 'info'}
+                        </span>
                       </div>
                       <div className="doctor-safety-alert__body">
-                        <strong>Cảnh báo dị ứng đã ghi nhận</strong>
-                        <dl className="doctor-allergy-facts">
-                          <div><dt>Dị ứng</dt><dd>{warning.allergyName || 'Chưa xác định tác nhân'}</dd></div>
-                          <div><dt>Thuốc đang kê</dt><dd>{warning.medicineName || 'Chưa xác định thuốc'}</dd></div>
-                          <div><dt>Hoạt chất xung đột</dt><dd>{warning.conflictingIngredientName || warning.ingredientName || 'Trùng trực tiếp theo tên thuốc'}</dd></div>
-                          <div><dt>Mức độ</dt><dd>{warning.severity === 'NGHIEM_TRONG' ? 'Nghiêm trọng' : 'Cần thận trọng'}</dd></div>
-                        </dl>
+                        <strong>
+                          {isAllergy ? 'Cảnh báo dị ứng đã ghi nhận' : warning.title}
+                        </strong>
+                        {isAllergy ? (
+                          <dl className="doctor-allergy-facts">
+                            <div><dt>Dị ứng</dt><dd>{warning.allergyName || 'Chưa xác định tác nhân'}</dd></div>
+                            <div><dt>Thuốc đang kê</dt><dd>{warning.medicineName || 'Chưa xác định thuốc'}</dd></div>
+                            <div><dt>Hoạt chất xung đột</dt><dd>{warning.conflictingIngredientName || warning.ingredientName || 'Trùng trực tiếp theo tên thuốc'}</dd></div>
+                            <div><dt>Mức độ</dt><dd>{severityLabel}</dd></div>
+                          </dl>
+                        ) : (
+                          <dl className="doctor-allergy-facts">
+                            {warning.medicineName && (
+                              <div><dt>Thuốc liên quan</dt><dd>{warning.medicineName}</dd></div>
+                            )}
+                            {warning.ingredientName && (
+                              <div><dt>Hoạt chất</dt><dd>{warning.ingredientName}</dd></div>
+                            )}
+                            <div><dt>Mức độ</dt><dd>{severityLabel}</dd></div>
+                          </dl>
+                        )}
                         <p>{warning.content}</p>
-                        {warning.allergyReaction && <small>Phản ứng đã ghi nhận: {warning.allergyReaction}</small>}
-                        <div className="doctor-safety-alert__actions">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-dark"
-                            disabled={isAnalyzing}
-                            onClick={() => void loadAiSuggestions(warning.id)}
-                          >
-                            {isAnalyzing ? 'Đang phân tích...' : 'Xem gợi ý AI'}
-                          </button>
-                        </div>
+                        {isAllergy && warning.allergyReaction && (
+                          <small>Phản ứng đã ghi nhận: {warning.allergyReaction}</small>
+                        )}
+                        {!isAllergy && warning.recommendation && (
+                          <small>Khuyến nghị: {warning.recommendation}</small>
+                        )}
+                        {isAllergy && (
+                          <div className="doctor-safety-alert__actions">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-dark"
+                              disabled={isAnalyzing}
+                              onClick={() => void loadAiSuggestions(warning.id)}
+                            >
+                              {isAnalyzing ? 'Đang phân tích...' : 'Xem gợi ý AI'}
+                            </button>
+                          </div>
+                        )}
                         {pending && !isIgnoring && (
                           <div className="doctor-safety-alert__actions">
                             <button type="button" className="btn btn-sm doctor-warning-ack-button" onClick={() => void resolveWarning(warning, 'DA_XAC_NHAN')}>Đã xem</button>
@@ -1109,11 +1145,19 @@ function ExaminationSession() {
                         )}
                         {pending && isIgnoring && (
                           <div className="doctor-safety-alert__resolve">
-                            <label>Lý do bỏ qua <span className="text-danger">*</span></label>
-                            <textarea className="form-control form-control-sm" rows={2} value={dismissReason} onChange={(event) => setDismissReason(event.target.value)} placeholder="Nhập lý do xử lý cảnh báo..." />
+                            <label>
+                              Lý do bỏ qua {isReasonRequired && <span className="text-danger">*</span>}
+                            </label>
+                            <textarea
+                              className="form-control form-control-sm"
+                              rows={2}
+                              value={dismissReason}
+                              onChange={(event) => setDismissReason(event.target.value)}
+                              placeholder={isReasonRequired ? 'Nhập lý do xử lý cảnh báo...' : 'Nhập lý do (không bắt buộc)...'}
+                            />
                             <div className="d-flex gap-2 mt-2">
                               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { setWarningToDismiss(null); setDismissReason(''); }}>Hủy</button>
-                              <button type="button" className="btn btn-sm btn-outline-danger" disabled={!dismissReason.trim()} onClick={() => void resolveWarning(warning, 'DA_BO_QUA', dismissReason)}>Xác nhận bỏ qua</button>
+                              <button type="button" className="btn btn-sm btn-outline-danger" disabled={isReasonRequired && !dismissReason.trim()} onClick={() => void resolveWarning(warning, 'DA_BO_QUA', dismissReason)}>Xác nhận bỏ qua</button>
                             </div>
                           </div>
                         )}
@@ -1121,7 +1165,7 @@ function ExaminationSession() {
                       </div>
                     </article>
 
-                    {(isAnalyzing || aiResult || aiMessage) && (
+                    {isAllergy && (isAnalyzing || aiResult || aiMessage) && (
                       <article className="doctor-ai-card">
                         <div className="doctor-ai-suggestions__heading">
                           <span className="material-symbols-outlined">auto_awesome</span>
