@@ -642,7 +642,7 @@ export default function TrangQuanLyThanhToan() {
                         {invoice.status !== 'Đã thanh toán' && invoice.status !== 'Đã hủy' && canUpdate && (
                           <button
                             type="button"
-                            className="btn btn-sm btn-outline-danger text-nowrap d-inline-flex align-items-center gap-1"
+                            className="btn btn-sm btn-danger text-nowrap d-inline-flex align-items-center gap-1"
                             style={{ minHeight: '32px', height: '32px', padding: '0 8px', fontSize: '0.8125rem', whiteSpace: 'nowrap' }}
                             title="Hủy hóa đơn"
                             onClick={() => handleOpenCancel(invoice)}
