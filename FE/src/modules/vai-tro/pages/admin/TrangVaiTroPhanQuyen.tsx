@@ -286,10 +286,6 @@ export default function TrangVaiTroPhanQuyen() {
                 </button>
               </div>
 
-              <p className="small text-secondary mb-3">
-                Tích chọn hoặc bỏ chọn, sau đó bấm Lưu cấu hình. Di chuột lên ô
-                để xem thông tin về quyền và thao tác tương ứng.
-              </p>
               {isAdministrator && (
                 <p className="small text-secondary mb-3">
                   Quyền xem và cập nhật phân quyền của quản trị viên luôn được
