@@ -286,13 +286,6 @@ export default function TrangVaiTroPhanQuyen() {
                 </button>
               </div>
 
-              {isAdministrator && (
-                <p className="small text-secondary mb-3">
-                  Quyền xem và cập nhật phân quyền của quản trị viên luôn được
-                  giữ để không tự khóa màn hình này.
-                </p>
-              )}
-
               <div className="table-responsive rounded border">
                 <table className="table align-middle mb-0">
                   <thead>
