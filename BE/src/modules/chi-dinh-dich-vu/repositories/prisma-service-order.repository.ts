@@ -14,15 +14,37 @@ const include = {
 export class PrismaServiceOrderRepository implements ServiceOrderRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async catalog(search: string | undefined, skip: number, take: number) {
+  async catalog(
+    search: string | undefined,
+    skip: number,
+    take: number,
+    specialtyId?: number,
+  ) {
     const where: Prisma.DichVuWhereInput = {
       loaiDichVu: 'CAN_LAM_SANG',
       trangThai: 'DANG_HOAT_DONG',
+      ...(specialtyId !== undefined
+        ? { OR: [{ chuyenKhoaId: null }, { chuyenKhoaId: specialtyId }] }
+        : {}),
       ...(search
         ? {
-            OR: [
-              { maDichVu: { contains: search, mode: 'insensitive' as const } },
-              { tenDichVu: { contains: search, mode: 'insensitive' as const } },
+            AND: [
+              {
+                OR: [
+                  {
+                    maDichVu: {
+                      contains: search,
+                      mode: 'insensitive' as const,
+                    },
+                  },
+                  {
+                    tenDichVu: {
+                      contains: search,
+                      mode: 'insensitive' as const,
+                    },
+                  },
+                ],
+              },
             ],
           }
         : {}),
@@ -37,6 +59,13 @@ export class PrismaServiceOrderRepository implements ServiceOrderRepository {
       this.prisma.dichVu.count({ where }),
     ]);
     return { items, total };
+  }
+
+  findVisitSpecialty(visitId: number) {
+    return this.prisma.luotKham.findUnique({
+      where: { id: visitId },
+      select: { chuyenKhoaId: true },
+    });
   }
 
   findById(id: number) {
@@ -58,6 +87,7 @@ export class PrismaServiceOrderRepository implements ServiceOrderRepository {
           select: {
             id: true,
             bacSiId: true,
+            chuyenKhoaId: true,
             trangThai: true,
             bacSi: { select: { nguoiDungId: true } },
             hoaDon: { select: { trangThai: true } },

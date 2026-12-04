@@ -31,6 +31,7 @@ function setup() {
     visit: {
       id: 4,
       bacSiId: 2,
+      chuyenKhoaId: 3,
       bacSi: { nguoiDungId: 7 },
       trangThai: 'DA_VAO_PHONG',
       hoaDon: null,
@@ -228,6 +229,18 @@ describe('Bước 3 — chỉ định dịch vụ, service mock (không phải P
     const { create, catalog } = setup();
     catalog.donGia = new Prisma.Decimal(-1);
     await expect(create()).rejects.toThrow('Đơn giá dịch vụ không hợp lệ');
+  });
+  it('cho phép dịch vụ đúng chuyên khoa lượt khám, chặn dịch vụ thuộc chuyên khoa khác', async () => {
+    const { create, service, dto, catalog } = setup();
+    catalog.chuyenKhoaId = 3;
+    await expect(create()).resolves.toBeDefined();
+
+    catalog.chuyenKhoaId = 99;
+    await expect(
+      service.create(7, 4, { ...dto, idempotencyKey: randomUUID() }),
+    ).rejects.toThrow(
+      'Chỉ được chỉ định dịch vụ dùng chung hoặc thuộc chuyên khoa đang khám',
+    );
   });
   it('nhập kết quả lưu actor/thời điểm, giữ giá, retry không ghi lần hai', async () => {
     const { create, service, tx } = setup();

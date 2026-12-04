@@ -16,6 +16,7 @@ import {
   TrangThaiHoaDon,
   PhuongThucThanhToan,
   TrangThaiThanhToan,
+  LoaiMucHoaDon,
   Prisma,
 } from '@prisma/client';
 
@@ -97,6 +98,7 @@ export class ThanhToanService {
       await tx.$queryRaw`SELECT id FROM hoa_don WHERE id = ${hoaDon.id} FOR UPDATE`;
       const currentInvoice = await tx.hoaDon.findUnique({
         where: { id: hoaDon.id },
+        include: { chiTiet: { select: { loaiMuc: true } } },
       });
       if (!currentInvoice)
         throw new BadRequestException('Không tìm thấy hóa đơn');
@@ -125,7 +127,13 @@ export class ThanhToanService {
         }
         return { duplicate: true as const };
       }
-      await this.ensurePrescriptionDispensed(tx, currentInvoice.luotKhamId);
+      await this.ensurePrescriptionDispensed(
+        tx,
+        currentInvoice.luotKhamId,
+        currentInvoice.chiTiet.some(
+          (item) => item.loaiMuc === LoaiMucHoaDon.TIEN_THUOC,
+        ),
+      );
       const previous = await tx.thanhToan.aggregate({
         where: {
           hoaDonId: currentInvoice.id,
@@ -247,8 +255,10 @@ export class ThanhToanService {
       data: invoices.map(({ luotKham, ...invoice }) => ({
         ...invoice,
         sanSangThuTien:
-          !luotKham.hoSoKham?.donThuoc ||
-          luotKham.hoSoKham.donThuoc.trangThai === 'DA_CAP_THUOC',
+          !invoice.chiTiet.some(
+            (item) => item.loaiMuc === LoaiMucHoaDon.TIEN_THUOC,
+          ) ||
+          luotKham.hoSoKham?.donThuoc?.trangThai === 'DA_CAP_THUOC',
       })),
     };
   }
@@ -259,7 +269,10 @@ export class ThanhToanService {
       await tx.$queryRaw`SELECT id FROM hoa_don WHERE id = ${id} FOR UPDATE`;
       const hoaDon = await tx.hoaDon.findUnique({
         where: { id },
-        include: { thanhToan: true },
+        include: {
+          thanhToan: true,
+          chiTiet: { select: { loaiMuc: true } },
+        },
       });
 
       if (!hoaDon) {
@@ -367,7 +380,10 @@ export class ThanhToanService {
       await tx.$queryRaw`SELECT id FROM hoa_don WHERE id = ${id} FOR UPDATE`;
       const hoaDon = await tx.hoaDon.findUnique({
         where: { id },
-        include: { thanhToan: true },
+        include: {
+          thanhToan: true,
+          chiTiet: { select: { loaiMuc: true } },
+        },
       });
       if (!hoaDon) throw new BadRequestException('Không tìm thấy hóa đơn');
       if (
@@ -375,7 +391,13 @@ export class ThanhToanService {
         hoaDon.trangThai === TrangThaiHoaDon.DA_THANH_TOAN
       )
         throw new ConflictException('Hóa đơn đã thanh toán hoặc bị hủy');
-      await this.ensurePrescriptionDispensed(tx, hoaDon.luotKhamId);
+      await this.ensurePrescriptionDispensed(
+        tx,
+        hoaDon.luotKhamId,
+        hoaDon.chiTiet.some(
+          (item) => item.loaiMuc === LoaiMucHoaDon.TIEN_THUOC,
+        ),
+      );
       if (!Number.isFinite(soTien) || soTien <= 0)
         throw new BadRequestException('Số tiền phải lớn hơn 0');
       const paid = hoaDon.thanhToan
@@ -383,11 +405,13 @@ export class ThanhToanService {
         .reduce((sum, p) => sum.add(p.soTien), new Prisma.Decimal(0));
       const remaining = hoaDon.tongTien.sub(paid);
       if (remaining.lte(0))
-        throw new ConflictException('Hóa đơn đã được thanh toán đủ');
-      const amountToPay = Prisma.Decimal.min(
-        new Prisma.Decimal(soTien),
-        remaining,
-      );
+        throw new ConflictException('HÃ³a Ä‘Æ¡n Ä‘Ã£ Ä‘Æ°á»£c thanh toÃ¡n Ä‘á»§');
+      const amountToPay = new Prisma.Decimal(soTien);
+      if (!amountToPay.equals(remaining)) {
+        throw new BadRequestException(
+          'Hóa đơn có số tiền cố định, cần thanh toán đủ toàn bộ số tiền còn lại',
+        );
+      }
       await tx.thanhToan.create({
         data: {
           hoaDonId: id,
@@ -402,15 +426,11 @@ export class ThanhToanService {
         },
       });
 
-      const isFullyPaid = paid.add(amountToPay).gte(hoaDon.tongTien);
-
       const updated = await tx.hoaDon.update({
         where: { id },
         data: {
-          trangThai: isFullyPaid
-            ? TrangThaiHoaDon.DA_THANH_TOAN
-            : TrangThaiHoaDon.BAN_NHAP,
-          thoiGianThanhToan: isFullyPaid ? new Date() : null,
+          trangThai: TrangThaiHoaDon.DA_THANH_TOAN,
+          thoiGianThanhToan: new Date(),
         },
       });
 
@@ -424,12 +444,15 @@ export class ThanhToanService {
   private async ensurePrescriptionDispensed(
     tx: Prisma.TransactionClient,
     visitId: number,
+    invoiceHasMedicine: boolean,
   ) {
+    if (!invoiceHasMedicine) return;
+
     const record = await tx.hoSoKham.findUnique({
       where: { luotKhamId: visitId },
       select: { donThuoc: { select: { trangThai: true } } },
     });
-    if (record?.donThuoc && record.donThuoc.trangThai !== 'DA_CAP_THUOC') {
+    if (!record?.donThuoc || record.donThuoc.trangThai !== 'DA_CAP_THUOC') {
       throw new ConflictException(
         'Đơn thuốc chưa được cấp; hóa đơn chưa sẵn sàng thanh toán. Nếu đã chuyển khoản, cần đối soát giao dịch.',
       );

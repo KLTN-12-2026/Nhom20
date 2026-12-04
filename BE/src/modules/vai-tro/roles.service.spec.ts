@@ -10,6 +10,7 @@ describe('Danh mục phân quyền', () => {
         { id: 1, phanHe: 'BENH_NHAN', maQuyen: 'BENH_NHAN.VIEW', tenQuyen: 'Xem' },
         { id: 2, phanHe: 'BENH_NHAN', maQuyen: 'BENH_NHAN.UPDATE', tenQuyen: 'Sửa' },
         { id: 3, phanHe: 'BENH_NHAN', maQuyen: 'BENH_NHAN.DELETE', tenQuyen: 'Xóa' },
+        { id: 4, phanHe: 'HOA_DON', maQuyen: 'HOA_DON.DELETE', tenQuyen: 'Xóa hóa đơn' },
       ]),
     };
     const service = new RolesService(
@@ -19,12 +20,15 @@ describe('Danh mục phân quyền', () => {
 
     const response = await service.findAll();
     const patientModule = response.data.modules.find((module) => module.code === 'BENH_NHAN');
+    const invoiceModule = response.data.modules.find((module) => module.code === 'HOA_DON');
 
     expect(patientModule?.permissions).toEqual([
       expect.objectContaining({ id: 1, action: 'view', implemented: true }),
       expect.objectContaining({ id: 2, action: 'update', implemented: false }),
       expect.objectContaining({ id: 3, action: 'delete', implemented: false }),
     ]);
+    expect(invoiceModule?.permissions.find((permission) => permission.action === 'delete'))
+      .toEqual(expect.objectContaining({ implemented: true }));
   });
 
   it('lưu chính xác các quyền được chọn và trả lại cấu hình mới', async () => {

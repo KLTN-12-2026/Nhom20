@@ -3,9 +3,9 @@ import type { ApiResponse } from '@/types/api-response.types';
 import type { ClinicalService, CreateServiceOrder, ServiceOrder } from '../types/service-order.types';
 
 export const serviceOrderApi = {
-  async catalog(search: string, page: number, signal?: AbortSignal) {
+  async catalog(visitId: number, search: string, page: number, signal?: AbortSignal) {
     return (await axiosClient.get<ApiResponse<ClinicalService[]>>('/service-orders/catalog', {
-      params: { search: search.trim() || undefined, page, limit: 10 }, signal,
+      params: { visitId, search: search.trim() || undefined, page, limit: 10 }, signal,
     })).data;
   },
   async list(visitId: number, signal?: AbortSignal) {

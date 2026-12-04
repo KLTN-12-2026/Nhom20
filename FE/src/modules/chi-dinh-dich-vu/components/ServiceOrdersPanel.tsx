@@ -64,7 +64,7 @@ function VisitServiceOrders({ visitId, visitStatus, patientName, disabled }: {
         </tr>)}</tbody>
       </table>
     </div>}
-    {creating && createPortal(<CreateOrderModal patientName={patientName} busy={state.busy} onClose={() => setCreating(false)}
+    {creating && createPortal(<CreateOrderModal visitId={visitId} patientName={patientName} busy={state.busy} onClose={() => setCreating(false)}
       onCreate={(payload) => editable ? state.create(payload) : Promise.resolve(null)} />, document.body)}
     {modal && selected && createPortal(<ProcessOrderModal key={`${modal.id}-${modal.mode}`} order={selected} mode={modal.mode}
       patientName={patientName} busy={state.busy} editable={editable && !state.error} onClose={() => setModal(null)}

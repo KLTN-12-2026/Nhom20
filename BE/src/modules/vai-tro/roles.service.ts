@@ -33,7 +33,7 @@ const MODULE_METADATA: Record<
   THUOC: { name: 'Quản lý thuốc', icon: 'medication', actions: ['VIEW', 'CREATE', 'UPDATE', 'DELETE'] },
   LICH_HEN: { name: 'Lịch hẹn', icon: 'event', actions: ['VIEW', 'CREATE', 'UPDATE', 'DELETE'] },
   TIEP_DON: { name: 'Tiếp đón bệnh nhân', icon: 'person_add', actions: ['VIEW', 'CREATE'] },
-  HOA_DON: { name: 'Hóa đơn và thanh toán', icon: 'payments', actions: ['VIEW', 'UPDATE'] },
+  HOA_DON: { name: 'Hóa đơn và thanh toán', icon: 'payments', actions: ['VIEW', 'UPDATE', 'DELETE'] },
   CAP_THUOC: { name: 'Cấp thuốc', icon: 'medication_liquid', actions: ['VIEW', 'UPDATE'] },
   LICH_LAM_VIEC: { name: 'Lịch làm việc', icon: 'calendar_month', actions: ['VIEW', 'UPDATE'] },
   BAN_GIAO_CA: { name: 'Bàn giao ca', icon: 'assignment_turned_in', actions: ['VIEW', 'CREATE', 'UPDATE'] },

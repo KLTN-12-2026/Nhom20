@@ -5,8 +5,8 @@ import { useClinicalCatalog } from '../hooks/use-service-orders';
 import type { ClinicalService, CreateServiceOrder, ServiceOrder } from '../types/service-order.types';
 import { money, RESULT_NOTICE } from '../utils/service-order-display';
 
-export function CreateOrderModal({ patientName, busy, onClose, onCreate }: {
-  patientName: string; busy: boolean; onClose: () => void;
+export function CreateOrderModal({ visitId, patientName, busy, onClose, onCreate }: {
+  visitId: number; patientName: string; busy: boolean; onClose: () => void;
   onCreate: (payload: Omit<CreateServiceOrder, 'idempotencyKey'>) => Promise<ServiceOrder | null>;
 }) {
   const { showToast } = useAppToast();
@@ -15,7 +15,7 @@ export function CreateOrderModal({ patientName, busy, onClose, onCreate }: {
   const [selected, setSelected] = useState<ClinicalService | null>(null);
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
-  const catalog = useClinicalCatalog(search, page);
+  const catalog = useClinicalCatalog(visitId, search, page);
   const submit = async (event: FormEvent) => {
     event.preventDefault(); event.stopPropagation();
     if (busy) return;

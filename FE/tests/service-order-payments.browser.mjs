@@ -133,7 +133,8 @@ test('Chỉ có quyền xem: xem phí X-quang nhưng không được thu tiền'
 });
 
 test('Hóa đơn DA_HUY phải hiển thị đã hủy và không cho thu tiền', async (t) => {
-  const { row, modal } = await setup(t, { invoice: { trangThai: 'DA_HUY' } });
+  const { page, row, modal } = await setup(t, { invoice: { trangThai: 'DA_HUY' } });
+  assert.equal((await page.locator('select option').allTextContents()).includes('Đã hủy'), false);
   assert.equal(await modal.getByRole('button', { name: /Xác nhận/ }).count(), 0, 'Hóa đơn đã hủy không được có nút xác nhận thu');
   assert.match(await row.innerText(), /Đã hủy/);
 });

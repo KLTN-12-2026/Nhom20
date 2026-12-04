@@ -11,13 +11,13 @@ export function orderError(error: unknown) {
   return Array.isArray(message) ? message.join('. ') : message;
 }
 
-export function useClinicalCatalog(search: string, page: number) {
+export function useClinicalCatalog(visitId: number, search: string, page: number) {
   const [items, setItems] = useState<ClinicalService[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
-  const queryKey = JSON.stringify([search, page, retry]);
+  const queryKey = JSON.stringify([visitId, search, page, retry]);
   const [settledQuery, setSettledQuery] = useState('');
   useEffect(() => {
     const controller = new AbortController();
@@ -25,7 +25,7 @@ export function useClinicalCatalog(search: string, page: number) {
     setError(null);
     // Hủy tìm kiếm cũ để kết quả chậm không ghi đè từ khóa/trang mới.
     const timer = window.setTimeout(() => {
-      serviceOrderApi.catalog(search, page, controller.signal).then((response) => {
+      serviceOrderApi.catalog(visitId, search, page, controller.signal).then((response) => {
         if (controller.signal.aborted) return;
         setItems(response.data);
         setTotal(response.meta?.total ?? response.data.length);
@@ -36,7 +36,7 @@ export function useClinicalCatalog(search: string, page: number) {
       });
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [search, page, retry, queryKey]);
+  }, [visitId, search, page, retry, queryKey]);
   // Ngay từ render đầu khi đổi trang, không gắn số trang mới lên kết quả cũ.
   return { items, total, loading: loading || settledQuery !== queryKey, error, reload: () => setRetry((value) => value + 1) };
 }
