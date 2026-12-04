@@ -55,7 +55,7 @@ export class ThanhToanController {
 
   @Get('hoa-don')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('RECEPTIONIST')
+  @Roles('ADMIN', 'RECEPTIONIST')
   @Permissions('HOA_DON.VIEW')
   // Chức năng: Thanh toán — xem danh sách hóa đơn
   async getInvoices() {
@@ -96,8 +96,8 @@ export class ThanhToanController {
 
   @Post('hoa-don/:id/huy')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('RECEPTIONIST')
-  @Permissions('HOA_DON.UPDATE')
+  @Roles('ADMIN')
+  @Permissions('HOA_DON.DELETE')
   // Chức năng: Thanh toán — Hủy hóa đơn (bắt buộc nhập lý do)
   async cancelInvoice(
     @Param('id') id: string,

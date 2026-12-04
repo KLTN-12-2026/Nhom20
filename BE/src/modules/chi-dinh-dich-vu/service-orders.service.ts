@@ -34,10 +34,17 @@ export class ServiceOrdersService {
   ) {}
 
   async catalog(query: ServiceOrderQueryDto) {
+    let specialtyId: number | undefined;
+    if (query.visitId !== undefined && this.repository.findVisitSpecialty) {
+      const visit = await this.repository.findVisitSpecialty(query.visitId);
+      if (!visit) throw new NotFoundException('Không tìm thấy lượt khám');
+      specialtyId = visit.chuyenKhoaId;
+    }
     const { items, total } = await this.repository.catalog(
       query.search?.trim(),
       (query.page - 1) * query.limit,
       query.limit,
+      specialtyId,
     );
     return {
       message: 'Lấy danh mục cận lâm sàng thành công',
@@ -94,6 +101,15 @@ export class ServiceOrdersService {
         ) {
           throw new BadRequestException(
             'Chỉ được chọn dịch vụ cận lâm sàng đang hoạt động',
+          );
+        }
+        if (
+          service.chuyenKhoaId !== null &&
+          tx.visit!.chuyenKhoaId !== undefined &&
+          service.chuyenKhoaId !== tx.visit!.chuyenKhoaId
+        ) {
+          throw new BadRequestException(
+            'Chỉ được chỉ định dịch vụ dùng chung hoặc thuộc chuyên khoa đang khám',
           );
         }
         if (service.donGia.isNegative())

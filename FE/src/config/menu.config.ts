@@ -38,6 +38,12 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
     permission: 'BENH_NHAN.VIEW',
   },
   {
+    label: 'Quản lý thanh toán',
+    icon: 'payments',
+    href: '/admin/thanh-toan',
+    permission: 'HOA_DON.VIEW',
+  },
+  {
     label: 'Quản lý chuyên khoa',
     icon: 'category',
     href: '/admin/chuyen-khoa',

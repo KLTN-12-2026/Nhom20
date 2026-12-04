@@ -1,4 +1,4 @@
-import { Prisma, TrangThaiHoaDon, TrangThaiThanhToan } from '@prisma/client';
+import { LoaiMucHoaDon, Prisma, TrangThaiHoaDon, TrangThaiThanhToan } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma/prisma.service';
 import { RealtimeService } from '../thoi-gian-thuc/realtime.service';
@@ -19,6 +19,7 @@ describe('V24.1 — đối chiếu tiền webhook', () => {
     maHoaDon: string;
     tongTien: Prisma.Decimal;
     trangThai: TrangThaiHoaDon;
+    chiTiet: { loaiMuc: LoaiMucHoaDon }[];
   };
   let paid: Prisma.Decimal;
   let created: Array<Record<string, unknown>>;
@@ -27,6 +28,7 @@ describe('V24.1 — đối chiếu tiền webhook', () => {
   let transaction: jest.Mock;
   let existingTransaction: { hoaDonId: number } | null;
   let prescriptionStatus: string | null;
+  let invoices: Array<Record<string, unknown>>;
   let service: ThanhToanService;
 
   beforeEach(() => {
@@ -35,12 +37,14 @@ describe('V24.1 — đối chiếu tiền webhook', () => {
       maHoaDon: 'HD-100-1',
       tongTien: new Prisma.Decimal(500000),
       trangThai: TrangThaiHoaDon.CHUA_THANH_TOAN,
+      chiTiet: [{ loaiMuc: LoaiMucHoaDon.PHI_KHAM }],
     };
     paid = new Prisma.Decimal(0);
     created = [];
     updated = [];
     existingTransaction = null;
     prescriptionStatus = null;
+    invoices = [];
     emitToRoom = jest.fn();
     const tx = {
       $queryRaw: jest.fn().mockResolvedValue([]),
@@ -89,7 +93,7 @@ describe('V24.1 — đối chiếu tiền webhook', () => {
               : [],
           }),
         ),
-        findMany: jest.fn(() => Promise.resolve([])),
+        findMany: jest.fn(() => Promise.resolve(invoices)),
       },
       $transaction: transaction,
     };
@@ -144,6 +148,7 @@ describe('V24.1 — đối chiếu tiền webhook', () => {
   });
 
   it('chặn thu tiền và webhook khi đơn thuốc chưa cấp', async () => {
+    invoice.chiTiet = [{ loaiMuc: LoaiMucHoaDon.TIEN_THUOC }];
     prescriptionStatus = 'CHO_CAP_THUOC';
     await expect(service.collectCash(invoice.id, 100, 7)).rejects.toThrow(
       'chưa được cấp',
@@ -154,6 +159,44 @@ describe('V24.1 — đối chiếu tiền webhook', () => {
     expect(created).toHaveLength(0);
     expect(updated).toHaveLength(0);
   });
+
+  it('cho phép thanh toán và webhook hóa đơn chỉ có phí khám dù lượt khám có đơn thuốc chưa cấp', async () => {
+    prescriptionStatus = 'CHO_CAP_THUOC';
+
+    await service.collectCash(invoice.id, 500000, 7);
+    expect(created).toHaveLength(1);
+    expect(updated[0].trangThai).toBe(TrangThaiHoaDon.DA_THANH_TOAN);
+
+    created = [];
+    updated = [];
+    await service.handleSePayWebhook({ ...dto, transferAmount: 500000 });
+    expect(created).toHaveLength(1);
+    expect(updated[0].trangThai).toBe(TrangThaiHoaDon.DA_THANH_TOAN);
+  });
+
+  it.each([
+    [LoaiMucHoaDon.PHI_KHAM, true],
+    [LoaiMucHoaDon.TIEN_THUOC, false],
+  ])(
+    'chỉ chờ dược sĩ cấp thuốc khi snapshot hóa đơn có dòng thuốc (%s)',
+    async (itemType, expectedReady) => {
+      invoices = [
+        {
+          ...invoice,
+          benhNhan: null,
+          thanhToan: [],
+          nguoiHuy: null,
+          luotKham: {
+            hoSoKham: { donThuoc: { trangThai: 'CHO_CAP_THUOC' } },
+          },
+          chiTiet: [{ loaiMuc: itemType }],
+        },
+      ];
+
+      const result = await service.getInvoices();
+      expect(result.data[0].sanSangThuTien).toBe(expectedReady);
+    },
+  );
 
   it('không tự động thanh toán hóa đơn đã hủy', async () => {
     invoice.trangThai = TrangThaiHoaDon.DA_HUY;
@@ -173,13 +216,23 @@ describe('V24.1 — đối chiếu tiền webhook', () => {
     expect(result).toEqual(expect.objectContaining({ excessAmount: '100000' }));
   });
 
-  it.each(['cash', 'transfer'])('giữ luồng thu %s một phần', async (method) => {
-    paid = new Prisma.Decimal(200000);
-    if (method === 'cash') await service.collectCash(1, 100000, 5);
-    else await service.collectTransfer(1, 100000, 5, 'MOCK');
-    expect(String(created[0].soTien)).toBe('100000');
-    expect(updated[0].trangThai).toBe(TrangThaiHoaDon.BAN_NHAP);
-  });
+  it.each(['cash', 'transfer'])(
+    'từ chối thu %s một phần và chỉ chấp nhận thanh toán đủ',
+    async (method) => {
+      paid = new Prisma.Decimal(200000);
+      await expect(
+        method === 'cash'
+          ? service.collectCash(1, 100000, 5)
+          : service.collectTransfer(1, 100000, 5, 'MOCK'),
+      ).rejects.toThrow('số tiền cố định');
+      expect(created).toHaveLength(0);
+
+      if (method === 'cash') await service.collectCash(1, 300000, 5);
+      else await service.collectTransfer(1, 300000, 5, 'MOCK');
+      expect(String(created[0].soTien)).toBe('300000');
+      expect(updated[0].trangThai).toBe(TrangThaiHoaDon.DA_THANH_TOAN);
+    },
+  );
 
   it('bỏ qua giao dịch tiền ra', async () => {
     await service.handleSePayWebhook({ ...dto, transferType: 'out' });

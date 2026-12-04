@@ -12,7 +12,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { hasPermission } from '@/utils/permissions';
 
 type PaymentMethod = 'TIEN_MAT' | 'CHUYEN_KHOAN';
-type InvoiceStatus = 'Chưa thanh toán' | 'Thanh toán một phần' | 'Đã thanh toán' | 'Đã hủy';
+type InvoiceStatus = 'Chưa thanh toán' | 'Đã thanh toán' | 'Đã hủy';
 
 interface Invoice {
   id: number;
@@ -70,7 +70,12 @@ function toIsoDate(value: string) {
 
 export default function TrangQuanLyThanhToan() {
   const user = useAuthStore((state) => state.user);
-  const canUpdate = hasPermission(user, 'HOA_DON.UPDATE');
+  const canCollect = Boolean(
+    user?.roles.includes('RECEPTIONIST') && hasPermission(user, 'HOA_DON.UPDATE'),
+  );
+  const canCancel = Boolean(
+    user?.roles.includes('ADMIN') && hasPermission(user, 'HOA_DON.DELETE'),
+  );
   const { showToast } = useAppToast();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
@@ -95,8 +100,6 @@ export default function TrangQuanLyThanhToan() {
           ? 'Đã hủy'
           : isPaid
           ? 'Đã thanh toán'
-          : paid > 0
-          ? 'Thanh toán một phần'
           : 'Chưa thanh toán';
 
         // Luôn hiển thị snapshot chi tiết hóa đơn đã chốt khi cấp thuốc.
@@ -108,6 +111,10 @@ export default function TrangQuanLyThanhToan() {
           quantity: Number(item.soLuong),
           unitPrice: Number(item.donGia),
         }));
+        // Snapshot dòng hàng là căn cứ cuối cùng: chỉ hóa đơn có tiền thuốc
+        // mới phải chờ dược sĩ cấp. Không để trạng thái đơn thuốc ngoài hóa đơn
+        // chặn QR/phí khám của hóa đơn không có thuốc.
+        const hasMedicine = items.some((item) => item.kind === 'TIEN_THUOC');
 
         return {
           id: Number(hData.id),
@@ -119,7 +126,7 @@ export default function TrangQuanLyThanhToan() {
           total,
           paid,
           status,
-          ready: hData.sanSangThuTien === true,
+          ready: !hasMedicine || hData.sanSangThuTien === true,
           items,
           payments: thanhToan.map((t) => ({
             time: dinhDangNgayGio(String(t.thoiGianThanhToan)),
@@ -154,7 +161,6 @@ export default function TrangQuanLyThanhToan() {
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [method, setMethod] = useState<PaymentMethod>('TIEN_MAT');
-  const [amount, setAmount] = useState('');
   const [cashReceived, setCashReceived] = useState('');
 
   // Trạng thái hủy hóa đơn
@@ -281,11 +287,7 @@ export default function TrangQuanLyThanhToan() {
   const selected = invoices.find((invoice) => invoice.code === selectedCode);
   const remaining = selected ? Math.max(0, selected.total - selected.paid) : 0;
   const excess = selected ? Math.max(0, selected.paid - selected.total) : 0;
-  const paymentAmount = Number(amount || 0);
-  useEffect(() => {
-    // QR phải phản ánh số còn lại mới nhất sau khi nhận thanh toán một phần.
-    if (selectedCode && method === 'CHUYEN_KHOAN') setAmount(String(remaining));
-  }, [selectedCode, method, remaining]);
+  const paymentAmount = remaining;
   // Không sinh QR khi chưa có tài khoản thụ hưởng thật để tránh khách quét nhầm mã.
   const sepayAccount = import.meta.env.VITE_SEPAY_ACCOUNT?.trim();
   const sepayBank = import.meta.env.VITE_SEPAY_BANK?.trim();
@@ -309,7 +311,7 @@ export default function TrangQuanLyThanhToan() {
   const paidCount = targetInvoices.filter((item) => item.status === 'Đã thanh toán').length;
 
   const openInvoice = (invoice: Invoice) => {
-    setSelectedCode(invoice.code); setMethod('TIEN_MAT'); setAmount(String(invoice.total - invoice.paid)); setCashReceived('');
+    setSelectedCode(invoice.code); setMethod('TIEN_MAT'); setCashReceived('');
   };
 
 
@@ -420,12 +422,10 @@ export default function TrangQuanLyThanhToan() {
     }
     
     try {
-      if (method === 'CHUYEN_KHOAN') {
-        await paymentApi.collectTransfer(selected.id, paymentAmount, `BRUNO-${Date.now()}`);
-      } else {
-        await paymentApi.collectCash(selected.id, paymentAmount);
-      }
-      showToast('Thu tiền thành công', 'success');
+      const response = method === 'CHUYEN_KHOAN'
+        ? await paymentApi.collectTransfer(selected.id, paymentAmount, `BRUNO-${Date.now()}`)
+        : await paymentApi.collectCash(selected.id, paymentAmount);
+      showToast(response.message || 'Thu tiền thành công', 'success');
       await fetchInvoices();
       setSelectedCode(null);
     } catch (e: unknown) {
@@ -455,7 +455,7 @@ export default function TrangQuanLyThanhToan() {
     <section className="reception-card overflow-hidden">
       <div className="reception-filter">
         <div className="reception-filter__search"><label className="form-label fw-semibold">Tìm hóa đơn</label><div className="app-search-field"><span className="material-symbols-outlined">search</span><input className="form-control" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Mã hóa đơn, tên hoặc số điện thoại..." /></div></div>
-        <div><label className="form-label fw-semibold">Trạng thái</label><select className="form-select" value={filter} onChange={(event) => setFilter(event.target.value)}><option>Tất cả</option><option>Chưa thanh toán</option><option>Thanh toán một phần</option><option>Đã thanh toán</option><option>Đã hủy</option></select></div>
+        <div><label className="form-label fw-semibold">Trạng thái</label><select className="form-select" value={filter} onChange={(event) => setFilter(event.target.value)}><option>Tất cả</option><option>Chưa thanh toán</option><option>Đã thanh toán</option></select></div>
         <div>
           <div className="d-flex justify-content-between align-items-center mb-1">
             <label className="form-label fw-semibold mb-0">Ngày lập</label>
@@ -599,16 +599,14 @@ export default function TrangQuanLyThanhToan() {
                       <small className="text-secondary">{invoice.phone}</small>
                     </td>
                     <td>{invoice.createdAt}</td>
-                    <td className="fw-bold">{money(invoice.total)}</td>
-                    <td>{money(invoice.paid)}</td>
-                    <td className="fw-bold">{money(Math.max(0, invoice.total - invoice.paid))}</td>
+                    <td className="fw-bold text-nowrap">{money(invoice.total)}</td>
+                    <td className="text-nowrap">{money(invoice.paid)}</td>
+                    <td className="fw-bold text-nowrap">{money(Math.max(0, invoice.total - invoice.paid))}</td>
                     <td>
                       <span
                         className={`reception-badge reception-badge--${
                           invoice.status === 'Đã thanh toán'
                             ? 'green'
-                            : invoice.status === 'Thanh toán một phần'
-                            ? 'amber'
                             : invoice.status === 'Đã hủy'
                             ? 'gray'
                             : 'red'
@@ -625,9 +623,9 @@ export default function TrangQuanLyThanhToan() {
                           onClick={() => openInvoice(invoice)}
                         >
                           <span className="material-symbols-outlined align-middle" style={{ fontSize: 16 }}>
-                            {invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canUpdate ? 'visibility' : 'payments'}
+                            {invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canCollect ? 'visibility' : 'payments'}
                           </span>
-                          <span className="text-nowrap">{invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canUpdate ? 'Xem chi tiết' : 'Thu tiền'}</span>
+                          <span className="text-nowrap">{invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canCollect ? 'Xem chi tiết' : 'Thu tiền'}</span>
                         </button>
                         <button
                           type="button"
@@ -639,7 +637,7 @@ export default function TrangQuanLyThanhToan() {
                           <span className="material-symbols-outlined align-middle" style={{ fontSize: 16 }}>print</span>
                           <span className="text-nowrap">In</span>
                         </button>
-                        {invoice.status !== 'Đã thanh toán' && invoice.status !== 'Đã hủy' && canUpdate && (
+                        {invoice.status !== 'Đã thanh toán' && invoice.status !== 'Đã hủy' && canCancel && (
                           <button
                             type="button"
                             className="btn btn-sm btn-danger text-nowrap d-inline-flex align-items-center gap-1"
@@ -671,8 +669,6 @@ export default function TrangQuanLyThanhToan() {
                       className={`reception-badge reception-badge--${
                         invoice.status === 'Đã thanh toán'
                           ? 'green'
-                          : invoice.status === 'Thanh toán một phần'
-                          ? 'amber'
                           : invoice.status === 'Đã hủy'
                           ? 'gray'
                           : 'red'
@@ -708,9 +704,9 @@ export default function TrangQuanLyThanhToan() {
                       onClick={() => openInvoice(invoice)}
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-                        {invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canUpdate ? 'visibility' : 'payments'}
+                        {invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canCollect ? 'visibility' : 'payments'}
                       </span>
-                      {invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canUpdate ? 'Xem chi tiết' : 'Thu tiền'}
+                      {invoice.status === 'Đã thanh toán' || invoice.status === 'Đã hủy' || !canCollect ? 'Xem chi tiết' : 'Thu tiền'}
                     </button>
                     <button
                       type="button"
@@ -721,7 +717,7 @@ export default function TrangQuanLyThanhToan() {
                       <span className="material-symbols-outlined" style={{ fontSize: 18 }}>print</span>
                       In
                     </button>
-                    {invoice.status !== 'Đã thanh toán' && invoice.status !== 'Đã hủy' && canUpdate && (
+                    {invoice.status !== 'Đã thanh toán' && invoice.status !== 'Đã hủy' && canCancel && (
                       <button
                         type="button"
                         className="btn btn-outline-danger"
@@ -828,31 +824,24 @@ export default function TrangQuanLyThanhToan() {
             </div>
           ) : !selected.ready && remaining > 0 ? (
             <div className="alert alert-warning">Đơn thuốc chưa được cấp. Chưa thể thu tiền hoặc tạo mã QR.</div>
-          ) : remaining > 0 && canUpdate ? (
+          ) : remaining > 0 && canCollect ? (
             <>
               <label className="form-label fw-semibold">Phương thức cho lần thu mới</label>
               <div className="d-flex flex-wrap gap-2 mb-3">
                 {([['TIEN_MAT', 'Tiền mặt'], ['CHUYEN_KHOAN', 'Chuyển khoản MB Bank']] as const).map(([value, label]) => (
-                  <button key={value} type="button" className={`btn ${method === value ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => {
-                    setMethod(value);
-                    if (value === 'CHUYEN_KHOAN') setAmount(String(remaining));
-                  }}>{label}</button>
+                  <button key={value} type="button" className={`btn ${method === value ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setMethod(value)}>{label}</button>
                 ))}
               </div>
               {method === 'TIEN_MAT' && (
-                <>
-                  <label className="form-label fw-semibold">Số tiền thanh toán</label>
+                <div className="mb-3">
+                  <label className="form-label fw-semibold">Số tiền cần thu (cố định)</label>
                   <input
-                    className="form-control mb-3"
+                    className="form-control fw-bold"
                     type="text"
-                    inputMode="numeric"
-                    value={formatNumberWithDots(amount)}
-                    onChange={(event) => {
-                      const raw = event.target.value.replace(/\D/g, '');
-                      setAmount(Number(raw) > remaining ? String(remaining) : raw);
-                    }}
+                    readOnly
+                    value={money(paymentAmount)}
                   />
-                </>
+                </div>
               )}
               {method === 'TIEN_MAT' ? (
                 <>
@@ -936,7 +925,7 @@ export default function TrangQuanLyThanhToan() {
           <span className="material-symbols-outlined me-1" style={{ fontSize: 18 }}>print</span>
           In bill 58mm
         </button>
-        {selected.status !== 'Đã hủy' && selected.status !== 'Đã thanh toán' && canUpdate && (
+        {selected.status !== 'Đã hủy' && selected.status !== 'Đã thanh toán' && canCancel && (
           <button
             type="button"
             className="btn btn-outline-danger d-inline-flex align-items-center gap-1"
@@ -946,7 +935,7 @@ export default function TrangQuanLyThanhToan() {
             Hủy hóa đơn
           </button>
         )}
-        {remaining > 0 && canUpdate && selected.ready && selected.status !== 'Đã hủy' && (
+        {remaining > 0 && canCollect && selected.ready && selected.status !== 'Đã hủy' && (
           method === 'TIEN_MAT' ? (
             <button
               type="button"

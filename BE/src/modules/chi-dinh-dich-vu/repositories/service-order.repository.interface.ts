@@ -14,6 +14,7 @@ export type ServiceOrder = Prisma.ChiDinhDichVuGetPayload<{
 export interface OrderVisit {
   id: number;
   bacSiId: number | null;
+  chuyenKhoaId?: number;
   trangThai: TrangThaiLuotKham;
   bacSi: { nguoiDungId: number } | null;
   hoaDon: { trangThai: TrangThaiHoaDon } | null;
@@ -39,7 +40,11 @@ export interface ServiceOrderRepository {
     search: string | undefined,
     skip: number,
     take: number,
+    specialtyId?: number,
   ): Promise<{ items: DichVu[]; total: number }>;
+  findVisitSpecialty?(
+    visitId: number,
+  ): Promise<{ chuyenKhoaId: number } | null>;
   findById(id: number): Promise<ServiceOrder | null>;
   withVisit<T>(
     visitId: number,

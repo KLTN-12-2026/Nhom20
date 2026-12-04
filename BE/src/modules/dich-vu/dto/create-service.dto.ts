@@ -42,11 +42,11 @@ export class CreateServiceDto {
   @Min(0)
   price: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ nullable: true })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
-  specialtyId?: number;
+  specialtyId?: number | null;
 
   @ApiPropertyOptional({ example: 30 })
   @Type(() => Number)

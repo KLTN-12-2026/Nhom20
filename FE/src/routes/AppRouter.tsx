@@ -214,6 +214,7 @@ const router = createBrowserRouter([
       { path: 'nguoi-dung', element: <LazyLoad><TrangQuanLyNguoiDung /></LazyLoad> },
       { path: 'thong-tin-ca-nhan', element: <LazyLoad><TrangThongTinCaNhan /></LazyLoad> },
       { path: 'benh-nhan', element: <LazyLoad><TrangQuanLyBenhNhan /></LazyLoad> },
+      { path: 'thanh-toan', element: <LazyLoad><TrangQuanLyThanhToan /></LazyLoad> },
       { path: 'vai-tro', element: <LazyLoad><TrangVaiTroPhanQuyen /></LazyLoad> },
       { path: 'bac-si', element: <LazyLoad><TrangQuanLyBacSi /></LazyLoad> },
       { path: 'chuyen-khoa', element: <LazyLoad><TrangQuanLyChuyenKhoa /></LazyLoad> },

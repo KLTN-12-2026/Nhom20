@@ -92,7 +92,9 @@ export class ServicesService {
         ...(dto.status !== undefined ? { trangThai: dto.status } : {}),
         ...(dto.type !== undefined ? { loaiDichVu: dto.type } : {}),
         ...(dto.specialtyId !== undefined
-          ? { chuyenKhoa: { connect: { id: dto.specialtyId } } }
+          ? dto.specialtyId === null
+            ? { chuyenKhoa: { disconnect: true } }
+            : { chuyenKhoa: { connect: { id: dto.specialtyId } } }
           : {}),
       },
       dto.price !== undefined && isExaminationService,

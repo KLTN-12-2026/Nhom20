@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThanhToanController } from './thanh-toan.controller';
 import { ThanhToanService } from './thanh-toan.service';
+import { ROLES_KEY } from '../../common/auth/roles.decorator';
+import { PERMISSIONS_KEY } from '../../common/auth/permissions.decorator';
 
 describe('ThanhToanController', () => {
   let controller: ThanhToanController;
@@ -37,8 +39,8 @@ describe('ThanhToanController', () => {
     const mockUser = {
       id: 5,
       email: 'test@clinic.vn',
-      roles: ['RECEPTIONIST'],
-      vaiTro: 'RECEPTIONIST',
+      roles: ['ADMIN'],
+      vaiTro: 'ADMIN',
     };
     const result = await controller.cancelInvoice(
       '1',
@@ -52,5 +54,12 @@ describe('ThanhToanController', () => {
       5,
     );
     expect(result.message).toBe('Hủy hóa đơn thành công');
+  });
+
+  it('chỉ cho ADMIN hủy hóa đơn bằng quyền HOA_DON.DELETE', () => {
+    expect(Reflect.getMetadata(ROLES_KEY, controller.cancelInvoice)).toEqual(['ADMIN']);
+    expect(Reflect.getMetadata(PERMISSIONS_KEY, controller.cancelInvoice)).toEqual([
+      'HOA_DON.DELETE',
+    ]);
   });
 });

@@ -5,7 +5,7 @@ import '@/components/ui/admin-crud.css';
 import { getApiErrorMessage } from '@/services/axios-client';
 import { useSpecialties } from '@/modules/chuyen-khoa/hooks/use-specialties';
 import { useServices } from '../../hooks/use-services';
-import type { MedicalService, ServicePayload, ServiceStatus } from '../../types/service.types';
+import type { MedicalService, ServicePayload, ServiceStatus, ServiceType } from '../../types/service.types';
 import { getServiceIcon } from '@/utils/icon-mapper';
 import { useAuthStore } from '@/stores/auth.store';
 import { hasPermission } from '@/utils/permissions';
@@ -19,7 +19,13 @@ function getPageNumbers(currentPage: number, totalPages: number) {
     .sort((first, second) => first - second);
 }
 
-const EMPTY_FORM: ServicePayload = { code: '', name: '', description: '', price: 0, specialtyId: undefined, estimatedMinutes: 30, status: 'DANG_HOAT_DONG' };
+const EMPTY_FORM: ServicePayload = { code: '', name: '', description: '', price: 0, specialtyId: undefined, type: null, estimatedMinutes: 30, status: 'DANG_HOAT_DONG' };
+
+function formatServiceType(type: ServiceType | null | undefined) {
+  if (type === 'CAN_LAM_SANG') return 'Cận lâm sàng';
+  if (type === 'KHAM') return 'Khám bệnh';
+  return 'Khám mặc định';
+}
 function currency(value: number) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value); }
 function formatNumberWithDots(val: number) {
   if (val === undefined || val === null || isNaN(val)) return '';
@@ -79,6 +85,7 @@ export default function TrangQuanLyDichVu() {
       description: item.description ?? '',
       price: item.price,
       specialtyId: item.specialty?.id,
+      type: item.type ?? null,
       estimatedMinutes: item.estimatedMinutes ?? 30,
       status: item.status,
     });
@@ -89,7 +96,12 @@ export default function TrangQuanLyDichVu() {
     event.preventDefault();
     setSubmitting(true);
     try {
-      const message = mode === 'create' ? await createService(form) : await updateService(selected!.id, form);
+      const payload: ServicePayload = {
+        ...form,
+        type: form.type ?? null,
+        specialtyId: mode === 'edit' ? (form.specialtyId ?? null) : (form.specialtyId ?? undefined),
+      };
+      const message = mode === 'create' ? await createService(payload) : await updateService(selected!.id, payload);
       showToast(message);
       setMode(null);
     } catch (requestError) {
@@ -275,7 +287,8 @@ export default function TrangQuanLyDichVu() {
                       </div>
                     </td>
                     <td className="text-truncate" title={item.specialty?.name ?? 'Dùng chung'}>
-                      {item.specialty?.name ?? 'Dùng chung'}
+                      <div>{item.specialty?.name ?? 'Dùng chung'}</div>
+                      <small className="text-secondary">{formatServiceType(item.type)}</small>
                     </td>
                     <td className="fw-semibold text-nowrap">{currency(item.price)}</td>
                     <td className="text-nowrap">{item.estimatedMinutes ? `${item.estimatedMinutes} phút` : 'Chưa đặt'}</td>
@@ -485,6 +498,23 @@ export default function TrangQuanLyDichVu() {
                 />
               </div>
               <div className="col-md-6">
+                <label className="form-label">Loại dịch vụ</label>
+                <select
+                  className="form-select"
+                  value={form.type ?? ''}
+                  onChange={(event) =>
+                    setForm({
+                      ...form,
+                      type: event.target.value ? (event.target.value as ServiceType) : null,
+                    })
+                  }
+                >
+                  <option value="">Khám mặc định (chưa phân loại)</option>
+                  <option value="KHAM">Khám bệnh</option>
+                  <option value="CAN_LAM_SANG">Cận lâm sàng (chỉ định trong khám)</option>
+                </select>
+              </div>
+              <div className="col-md-6">
                 <label className="form-label">Trạng thái</label>
                 <select
                   className="form-select"
@@ -516,6 +546,8 @@ export default function TrangQuanLyDichVu() {
             <dd className="col-7">{selected.name}</dd>
             <dt className="col-5">Chuyên khoa</dt>
             <dd className="col-7">{selected.specialty?.name ?? 'Dùng chung'}</dd>
+            <dt className="col-5">Loại dịch vụ</dt>
+            <dd className="col-7">{formatServiceType(selected.type)}</dd>
             <dt className="col-5">Đơn giá</dt>
             <dd className="col-7">{currency(selected.price)}</dd>
             <dt className="col-5">Thời gian dự kiến</dt>
