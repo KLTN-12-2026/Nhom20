@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bot, ChevronDown, LoaderCircle, MessageCircleMore, SendHorizontal, Sparkles, UserRound, X } from 'lucide-react';
+import { Bot, ChevronDown, LoaderCircle, MessageCircleMore, SendHorizontal, Sparkles, UserRound } from 'lucide-react';
 
 import { useChatbox } from '../hooks/use-chatbox';
 import { BookingConfirmCard } from './BookingConfirmCard';
@@ -137,7 +137,7 @@ export default function ChatboxWidget() {
           <p className="chatbox-v1-note">AI hỗ trợ thông tin chung. Khi đặt lịch, chỉ gửi dữ liệu cần thiết; không gửi thông tin nhạy cảm khác.</p>
         </section>
       )}
-      <button type="button" className={`chatbox-v1-launcher shadow ${isOpen ? 'is-open' : ''}`} aria-label={isOpen ? 'Đóng Chatbox' : 'Mở Chatbox'} title={isOpen ? 'Đóng Chatbox' : 'Hỏi trợ lý Smart Clinic'} onClick={() => setIsOpen((current) => !current)}>{isOpen ? <X size={23} /> : <MessageCircleMore size={24} />}</button>
+      <button type="button" className={`chatbox-v1-launcher shadow ${isOpen ? 'is-open' : ''}`} aria-label={isOpen ? 'Đóng Chatbox' : 'Mở Chatbox'} title={isOpen ? 'Đóng Chatbox' : 'Hỏi trợ lý Smart Clinic'} onClick={() => setIsOpen((current) => !current)}><MessageCircleMore size={24} /></button>
     </div>,
     document.body,
   );

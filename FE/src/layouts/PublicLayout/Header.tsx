@@ -19,9 +19,10 @@ export default function Header() {
 
   return (
     <nav
-      className="navbar navbar-expand-lg fixed-top"
+      className="navbar navbar-expand-lg sticky-top"
       style={{
         minHeight: 72,
+        zIndex: 1030,
         backgroundColor: 'rgba(255, 255, 255, 0.85)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',

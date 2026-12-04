@@ -29,6 +29,9 @@
   right: var(--chat-space-6);
   bottom: var(--chat-space-6);
   z-index: 1900;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   color: var(--chat-ink);
   font-family: var(--sc-font-family);
 }
@@ -52,10 +55,10 @@
   padding: 0;
   place-items: center;
   color: var(--chat-accent-ink);
-  background-color: var(--chat-ink);
-  border: 1px solid var(--chat-ink);
+  background-color: var(--chat-accent);
+  border: 1px solid var(--chat-accent);
   border-radius: 16px;
-  box-shadow: 0 12px 28px oklch(22% 0.025 263 / 0.22);
+  box-shadow: 0 12px 28px oklch(47% 0.19 263 / 0.28);
 }
 
 .chatbox-v1-launcher.is-open {

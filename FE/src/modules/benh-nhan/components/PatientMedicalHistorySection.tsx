@@ -111,13 +111,16 @@ export function PatientMedicalHistorySection() {
         <span className="profile-section__accent profile-section__accent--green" />
         <div><h2>Lịch sử khám & đánh giá</h2><small>{countSummary}</small></div>
       </div>
-      <div className="p-4">
-        {isLoading && <div className="text-center text-secondary py-4"><span className="spinner-border spinner-border-sm me-2" />Đang tải lịch sử khám...</div>}
-        {!isLoading && error && <div className="text-center py-4"><p className="text-danger">{error}</p><button className="btn btn-outline-primary" onClick={() => void reload()}>Thử lại</button></div>}
-        {!isLoading && !error && visits.length === 0 && <div className="text-center text-secondary py-4">Chưa có lịch sử khám.</div>}
-        {!isLoading && !error && visits.length > 0 && (
-          <div>
-            <table className="table align-middle patient-history__table">
+      {(isLoading || error || visits.length === 0) && (
+        <div className="p-4">
+          {isLoading && <div className="text-center text-secondary py-4"><span className="spinner-border spinner-border-sm me-2" />Đang tải lịch sử khám...</div>}
+          {!isLoading && error && <div className="text-center py-4"><p className="text-danger">{error}</p><button className="btn btn-outline-primary" onClick={() => void reload()}>Thử lại</button></div>}
+          {!isLoading && !error && visits.length === 0 && <div className="text-center text-secondary py-4">Chưa có lịch sử khám.</div>}
+        </div>
+      )}
+      {!isLoading && !error && visits.length > 0 && (
+        <div className="table-responsive">
+          <table className="table align-middle mb-0 patient-history__table">
               <thead>
                 <tr>
                   <th style={{ width: '42%' }}>Lượt khám</th>
@@ -207,10 +210,9 @@ export function PatientMedicalHistorySection() {
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+          </table>
+        </div>
+      )}
 
       {selectedVisit && (
         <Dialog title="Chi tiết lượt khám" subtitle={selectedVisit.code} onClose={() => setSelectedVisit(null)}>
