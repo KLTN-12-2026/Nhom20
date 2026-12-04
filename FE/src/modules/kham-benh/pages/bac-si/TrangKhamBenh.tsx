@@ -621,7 +621,7 @@ function ExaminationSession() {
 
       <div className="doctor-exam-shell">
         <WaitingVisitsPanel />
-        <div className="d-flex gap-2 align-items-center doctor-exam-status-bar mb-3">
+        <div className="d-flex gap-2 align-items-center justify-content-end doctor-exam-status-bar mb-3">
           {visit.status === 'DA_VAO_PHONG' && (
             <button
               type="button"
