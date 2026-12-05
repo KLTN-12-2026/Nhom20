@@ -552,7 +552,7 @@ export default function TrangQuanLyBacSi() {
             <div className="row g-3">
               <div className="col-md-6">
                 <label className="form-label" htmlFor="doctor-code">
-                  Mã bác sĩ *
+                  Mã bác sĩ <span className="text-danger">*</span>
                 </label>
                 <input
                   id="doctor-code"
@@ -568,7 +568,7 @@ export default function TrangQuanLyBacSi() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="doctor-name">
-                  Họ và tên *
+                  Họ và tên <span className="text-danger">*</span>
                 </label>
                 <input
                   id="doctor-name"
@@ -583,7 +583,7 @@ export default function TrangQuanLyBacSi() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="doctor-specialty">
-                  Chuyên khoa *
+                  Chuyên khoa <span className="text-danger">*</span>
                 </label>
                 <select
                   id="doctor-specialty"
@@ -652,7 +652,7 @@ export default function TrangQuanLyBacSi() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="doctor-email">
-                  Email đăng nhập *
+                  Email đăng nhập <span className="text-danger">*</span>
                 </label>
                 <input
                   id="doctor-email"
@@ -668,9 +668,13 @@ export default function TrangQuanLyBacSi() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="doctor-password">
-                  {modalMode === 'create'
-                    ? 'Mật khẩu ban đầu *'
-                    : 'Mật khẩu mới (nếu đổi)'}
+                  {modalMode === 'create' ? (
+                    <>
+                      Mật khẩu ban đầu <span className="text-danger">*</span>
+                    </>
+                  ) : (
+                    'Mật khẩu mới (nếu đổi)'
+                  )}
                 </label>
                 <div className="input-group">
                   <input
