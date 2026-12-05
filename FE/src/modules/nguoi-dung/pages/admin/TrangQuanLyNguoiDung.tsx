@@ -616,7 +616,7 @@ export default function TrangQuanLyNguoiDung() {
             <div className="row g-3">
               <div className="col-md-6">
                 <label className="form-label" htmlFor="user-name">
-                  Họ và tên *
+                  Họ và tên <span className="text-danger">*</span>
                 </label>
                 <input
                   id="user-name"
@@ -630,7 +630,7 @@ export default function TrangQuanLyNguoiDung() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="user-email">
-                  Email đăng nhập *
+                  Email đăng nhập <span className="text-danger">*</span>
                 </label>
                 <input
                   id="user-email"
@@ -659,9 +659,13 @@ export default function TrangQuanLyNguoiDung() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="user-password">
-                  {modalMode === 'create'
-                    ? 'Mật khẩu ban đầu *'
-                    : 'Mật khẩu mới (nếu đổi)'}
+                  {modalMode === 'create' ? (
+                    <>
+                      Mật khẩu ban đầu <span className="text-danger">*</span>
+                    </>
+                  ) : (
+                    'Mật khẩu mới (nếu đổi)'
+                  )}
                 </label>
                 <div className="input-group">
                   <input
@@ -772,7 +776,7 @@ export default function TrangQuanLyNguoiDung() {
                 )}
               </div>
               <div className="col-12">
-                <div className="form-label">Vai trò *</div>
+                <div className="form-label">Vai trò <span className="text-danger">*</span></div>
                 <div className="user-role-choice-grid">
                   {roleOptions.map((role) => {
                     const doctorCreate =

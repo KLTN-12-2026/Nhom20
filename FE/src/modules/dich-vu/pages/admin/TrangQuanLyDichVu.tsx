@@ -420,7 +420,7 @@ export default function TrangQuanLyDichVu() {
           <form id="service-form" onSubmit={(event) => void submit(event)}>
             <div className="row g-3">
               <div className="col-md-4">
-                <label className="form-label">Mã dịch vụ *</label>
+                <label className="form-label">Mã dịch vụ <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   required
@@ -430,7 +430,7 @@ export default function TrangQuanLyDichVu() {
                 />
               </div>
               <div className="col-md-8">
-                <label className="form-label">Tên dịch vụ *</label>
+                <label className="form-label">Tên dịch vụ <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   required
@@ -468,7 +468,7 @@ export default function TrangQuanLyDichVu() {
                 </select>
               </div>
               <div className="col-md-3">
-                <label className="form-label">Đơn giá (VNĐ) *</label>
+                <label className="form-label">Đơn giá (VNĐ) <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   required
