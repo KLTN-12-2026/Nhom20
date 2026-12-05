@@ -368,7 +368,7 @@ export default function TrangQuanLyChuyenKhoa() {
             <div className="row g-3">
               <div className="col-md-6">
                 <label className="form-label" htmlFor="specialty-code">
-                  Mã chuyên khoa *
+                  Mã chuyên khoa <span className="text-danger">*</span>
                 </label>
                 <input
                   id="specialty-code"
@@ -386,7 +386,7 @@ export default function TrangQuanLyChuyenKhoa() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="specialty-name">
-                  Tên chuyên khoa *
+                  Tên chuyên khoa <span className="text-danger">*</span>
                 </label>
                 <input
                   id="specialty-name"
@@ -400,7 +400,7 @@ export default function TrangQuanLyChuyenKhoa() {
               </div>
               <div className="col-md-6">
                 <label className="form-label" htmlFor="specialty-fee">
-                  Phí khám (VNĐ) *
+                  Phí khám (VNĐ) <span className="text-danger">*</span>
                 </label>
                 <input
                   id="specialty-fee"
