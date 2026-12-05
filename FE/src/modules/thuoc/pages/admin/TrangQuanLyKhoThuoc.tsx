@@ -808,7 +808,7 @@ export default function TrangQuanLyKhoThuoc() {
 
             <div className="row g-3">
               <div className="col-md-6">
-                <label className="form-label">Tên thuốc *</label>
+                <label className="form-label">Tên thuốc <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   required
@@ -831,7 +831,7 @@ export default function TrangQuanLyKhoThuoc() {
                 />
               </div>
               <div className="col-md-4">
-                <label className="form-label">Đơn vị tính *</label>
+                <label className="form-label">Đơn vị tính <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   required
@@ -843,7 +843,7 @@ export default function TrangQuanLyKhoThuoc() {
                 />
               </div>
               <div className="col-md-4">
-                <label className="form-label">Giá bán (VNĐ) *</label>
+                <label className="form-label">Giá bán (VNĐ) <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   type="number"
@@ -856,7 +856,7 @@ export default function TrangQuanLyKhoThuoc() {
                 />
               </div>
               <div className="col-md-4">
-                <label className="form-label">Tồn kho tối thiểu *</label>
+                <label className="form-label">Tồn kho tối thiểu <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   type="number"
@@ -1007,7 +1007,7 @@ export default function TrangQuanLyKhoThuoc() {
           <form onSubmit={(event) => void handleStockInSubmit(event)}>
             <div className="row g-3">
               <div className="col-12">
-                <label className="form-label">Thuốc nhập kho *</label>
+                <label className="form-label">Thuốc nhập kho <span className="text-danger">*</span></label>
                 <select
                   className="form-select"
                   required
@@ -1030,7 +1030,7 @@ export default function TrangQuanLyKhoThuoc() {
                 </select>
               </div>
               <div className="col-md-6">
-                <label className="form-label">Mã lô *</label>
+                <label className="form-label">Mã lô <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   required
@@ -1044,7 +1044,7 @@ export default function TrangQuanLyKhoThuoc() {
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label">Số lượng nhập *</label>
+                <label className="form-label">Số lượng nhập <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   type="number"
@@ -1060,7 +1060,7 @@ export default function TrangQuanLyKhoThuoc() {
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label">Giá nhập (VNĐ) *</label>
+                <label className="form-label">Giá nhập (VNĐ) <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   type="number"
@@ -1076,7 +1076,7 @@ export default function TrangQuanLyKhoThuoc() {
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label">Nhà cung cấp *</label>
+                <label className="form-label">Nhà cung cấp <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   required
@@ -1104,7 +1104,7 @@ export default function TrangQuanLyKhoThuoc() {
                 />
               </div>
               <div className="col-md-6">
-                <label className="form-label">Hạn sử dụng *</label>
+                <label className="form-label">Hạn sử dụng <span className="text-danger">*</span></label>
                 <input
                   className="form-control"
                   type="date"

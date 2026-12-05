@@ -306,7 +306,7 @@ export default function TrangThongTinCaNhan() {
               <div className="row g-3 p-4">
                 <div className="col-md-6">
                   <label className="form-label" htmlFor="profile-name">
-                    Họ và tên *
+                    Họ và tên <span className="text-danger">*</span>
                   </label>
                   <input
                     id="profile-name"
@@ -381,7 +381,7 @@ export default function TrangThongTinCaNhan() {
               <div className="row g-3 p-4">
                 <div className="col-md-6">
                   <label className="form-label" htmlFor="profile-email">
-                    Email *
+                    Email <span className="text-danger">*</span>
                   </label>
                   <input
                     id="profile-email"

@@ -510,7 +510,7 @@ export default function TrangLichHenThuNgan() {
               {canUpdate && !cancelAction && (selected.status === 'CHO_XAC_NHAN' || selected.status === 'DA_XAC_NHAN') && (
                 <div className="mt-3">
                   <label className="form-label fw-semibold" htmlFor="appointment-doctor">
-                    Bác sĩ tiếp nhận * <small className="text-secondary fw-normal">(chỉ hiển thị bác sĩ đang làm ngày {formatDate(selected.appointmentDate)})</small>
+                    Bác sĩ tiếp nhận <span className="text-danger">*</span> <small className="text-secondary fw-normal">(chỉ hiển thị bác sĩ đang làm ngày {formatDate(selected.appointmentDate)})</small>
                   </label>
                   {isLoadingDoctors ? (
                     <div className="text-secondary py-2">Đang tải danh sách bác sĩ khả dụng...</div>
@@ -554,7 +554,7 @@ export default function TrangLichHenThuNgan() {
               {cancelAction && (
                 <div className="mt-3 p-3 bg-light rounded border">
                   <label className="form-label fw-semibold">
-                    Lý do từ chối *
+                    Lý do từ chối <span className="text-danger">*</span>
                   </label>
                   <textarea
                     className="form-control"
