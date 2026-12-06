@@ -90,7 +90,7 @@ export default function TrangQuanLyChatboxAI() {
       <header className="chat-admin-heading">
         <div>
           <p className="chat-admin-eyebrow">VẬN HÀNH TRỢ LÝ SỐ</p>
-          <h1>QUẢN LÝ CHATBOX AI</h1>
+          <h1>QUẢN LÝ CHATBOT AI</h1>
           <p>Theo dõi hội thoại thật, yêu cầu đặt lịch và tình trạng phản hồi của trợ lý Smart Clinic.</p>
         </div>
       </header>

@@ -407,7 +407,7 @@ export default function TrangBenhNhanThuNgan() {
             </div>
             <div className="col-md-3">
               <span className="text-secondary small d-block">Email</span>
-              <strong>{record.email || '—'}</strong>
+              <strong className="text-break">{record.email || '—'}</strong>
             </div>
             <div className="col-md-3">
               <span className="text-secondary small d-block">CCCD</span>
