@@ -39,7 +39,7 @@ const MODULE_METADATA: Record<
   BAN_GIAO_CA: { name: 'Quản lý bàn giao ca', icon: 'assignment_turned_in', actions: ['VIEW', 'CREATE', 'UPDATE'] },
   BAO_CAO: { name: 'Báo cáo và thống kê', icon: 'analytics', actions: ['VIEW'] },
   DANH_GIA_BAC_SI: { name: 'Quản lý đánh giá bác sĩ', icon: 'star_rate', actions: ['VIEW', 'UPDATE'] },
-  CHATBOX_AI: { name: 'Quản lý Chatbox AI', icon: 'smart_toy', actions: ['VIEW'] },
+  CHATBOX_AI: { name: 'Quản lý Chatbot AI', icon: 'smart_toy', actions: ['VIEW'] },
   NHAT_KY_HE_THONG: { name: 'Nhật ký hệ thống', icon: 'history', actions: ['VIEW'] },
   VAI_TRO: { name: 'Vai trò và phân quyền', icon: 'security', actions: ['VIEW', 'CREATE', 'UPDATE', 'DELETE'] },
 };

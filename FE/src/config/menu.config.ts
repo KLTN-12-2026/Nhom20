@@ -80,7 +80,7 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
     permission: 'DANH_GIA_BAC_SI.VIEW',
   },
   {
-    label: 'Quản lý Chatbox AI',
+    label: 'Quản lý Chatbot AI',
     icon: 'smart_toy',
     href: '/admin/chatbox-ai',
     permission: 'CHATBOX_AI.VIEW',
