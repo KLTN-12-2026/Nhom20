@@ -494,6 +494,13 @@ a:hover {
   text-overflow: ellipsis;
 }
 
+textarea.form-control {
+  white-space: pre-wrap;
+  overflow: auto;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
 .form-control::placeholder,
 .form-select::placeholder {
   color: #94a3b8;
