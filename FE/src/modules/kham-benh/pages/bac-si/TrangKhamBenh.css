@@ -334,9 +334,17 @@
 }
 
 .doctor-examination-page .doctor-warning-ack-button {
-  background: var(--exam-soft-blue);
-  border: 1px solid var(--exam-line-strong);
-  color: var(--exam-primary);
+  background: var(--exam-primary);
+  border: 1px solid var(--exam-primary);
+  color: #ffffff;
+}
+
+@media (hover: hover) {
+  .doctor-examination-page .doctor-warning-ack-button:hover {
+    background: var(--exam-primary-hover);
+    border-color: var(--exam-primary-hover);
+    color: #ffffff;
+  }
 }
 
 .doctor-examination-page .doctor-ai-card {

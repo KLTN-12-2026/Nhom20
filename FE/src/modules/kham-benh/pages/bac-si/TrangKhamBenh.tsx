@@ -1129,7 +1129,7 @@ function ExaminationSession() {
                           <div className="doctor-safety-alert__actions">
                             <button
                               type="button"
-                              className="btn btn-sm btn-outline-dark"
+                              className="btn btn-sm btn-dark"
                               disabled={isAnalyzing}
                               onClick={() => void loadAiSuggestions(warning.id)}
                             >
@@ -1140,7 +1140,7 @@ function ExaminationSession() {
                         {pending && !isIgnoring && (
                           <div className="doctor-safety-alert__actions">
                             <button type="button" className="btn btn-sm doctor-warning-ack-button" onClick={() => void resolveWarning(warning, 'DA_XAC_NHAN')}>Đã xem</button>
-                            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => { setWarningToDismiss(warning); setDismissReason(''); }}>Bỏ qua</button>
+                            <button type="button" className="btn btn-sm btn-secondary" onClick={() => { setWarningToDismiss(warning); setDismissReason(''); }}>Bỏ qua</button>
                           </div>
                         )}
                         {pending && isIgnoring && (

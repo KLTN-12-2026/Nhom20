@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giao diện Khám bệnh - Tất cả Chuyên khoa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --exam-ink: #0f172a;
+      --exam-text: #1d2939;
+      --exam-muted: #64748b;
+      --exam-page: #f8fafc;
+      --exam-surface: #ffffff;
+      --exam-soft: #f8fafc;
+      --exam-soft-blue: #f0f6ff;
+      --exam-line: #e2e8f0;
+      --exam-line-strong: #cbd5e1;
+      --exam-primary: #155eef;
+      --exam-primary-hover: #0040c1;
+      --exam-danger: #b93835;
+      --exam-danger-soft: #fff6f5;
+      --exam-success: #16794a;
+      --exam-warning: #9a5d00;
+      --exam-warning-soft: #fff8e8;
+      --exam-radius: 16px;
+      --exam-radius-sm: 10px;
+      --exam-shadow: 0 8px 24px rgba(21, 45, 82, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--exam-page);
+      color: var(--exam-text);
+      line-height: 1.5;
+    }
+
+    .page-wrapper {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      color: var(--exam-primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      color: var(--exam-ink);
+      font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .page-desc {
+      margin: 6px 0 0;
+      color: var(--exam-muted);
+      font-size: 0.95rem;
+    }
+
+    .specialty-bar {
+      background: var(--exam-surface);
+      border: 1px solid var(--exam-line);
+      border-radius: var(--exam-radius);
+      box-shadow: var(--exam-shadow);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+
+    .specialty-bar-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--exam-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .specialty-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .specialty-tab {
+      border: 1px solid var(--exam-line-strong);
+      background: var(--exam-surface);
+      color: var(--exam-text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .specialty-tab:hover {
+      border-color: var(--exam-primary);
+      color: var(--exam-primary);
+      background: var(--exam-soft-blue);
+    }
+
+    .specialty-tab.active {
+      background: var(--exam-primary);
+      border-color: var(--exam-primary);
+      color: #ffffff;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--exam-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--exam-primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--exam-surface);
+      border-color: var(--exam-line-strong);
+      color: var(--exam-text);
+    }
+
+    .btn-outline:hover {
+      background: var(--exam-soft);
+      border-color: #94a3b8;
+    }
+
+    .btn-success {
+      background: var(--exam-success);
+      color: #ffffff;
+    }
+
+    .exam-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .exam-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--exam-surface);
+      border: 1px solid var(--exam-line);
+      border-radius: var(--exam-radius);
+      box-shadow: var(--exam-shadow);
+      overflow: hidden;
+    }
+
+    .patient-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--exam-soft-blue);
+      border-bottom: 1px solid var(--exam-line);
+      padding: 16px 22px;
+    }
+
+    .patient-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--exam-surface);
+      border: 1px solid var(--exam-line-strong);
+      color: var(--exam-primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .patient-meta-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--exam-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .patient-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--exam-ink);
+    }
+
+    .patient-sub {
+      font-size: 0.84rem;
+      color: var(--exam-muted);
+    }
+
+    .allergy-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 22px;
+      background: var(--exam-danger-soft);
+      border-bottom: 1px solid var(--exam-line);
+      color: var(--exam-danger);
+      font-size: 0.88rem;
+    }
+
+    .allergy-bar strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .form-section {
+      padding: 24px 22px;
+      border-bottom: 1px solid var(--exam-line);
+    }
+
+    .form-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .form-section h2 {
+      margin: 0 0 18px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--exam-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .section-header h2 {
+      margin: 0;
+    }
+
+    .badge-code {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--exam-soft-blue);
+      color: var(--exam-primary);
+      border: 1px solid #cfe0ff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    @media (max-width: 768px) {
+      .col-6, .col-4, .col-3 {
+        grid-column: span 12;
+      }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--exam-ink);
+      margin-bottom: 7px;
+    }
+
+    .text-danger {
+      color: var(--exam-danger);
+    }
+
+    .form-control {
+      width: 100%;
+      border: 1px solid var(--exam-line-strong);
+      border-radius: var(--exam-radius-sm);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--exam-text);
+      background: var(--exam-surface);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      min-height: 42px;
+    }
+
+    .form-control::placeholder {
+      color: var(--exam-muted);
+      opacity: 0.82;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--exam-primary);
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.12);
+    }
+
+    textarea.form-control {
+      min-height: auto;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow: auto;
+      overflow-wrap: break-word;
+      resize: vertical;
+    }
+
+    .specialty-block {
+      background: #fbfdff;
+      border-left: 4px solid var(--exam-primary);
+    }
+
+    .rx-card {
+      border: 1px solid var(--exam-line);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--exam-soft);
+    }
+
+    .sidebar {
+      display: grid;
+      gap: 16px;
+    }
+
+    .sidebar-card {
+      background: var(--exam-surface);
+      border: 1px solid var(--exam-line);
+      border-radius: var(--exam-radius);
+      box-shadow: var(--exam-shadow);
+      padding: 18px 20px;
+    }
+
+    .sidebar-card h3 {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--exam-ink);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--exam-line);
+      font-size: 0.86rem;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-row span {
+      color: var(--exam-muted);
+    }
+
+    .summary-row strong {
+      color: var(--exam-ink);
+      text-align: right;
+    }
+
+    .safety-note {
+      background: var(--exam-warning-soft);
+      border: 1px solid #f7d99c;
+      color: var(--exam-warning);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.84rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="page-header">
+      <div>
+        <div class="eyebrow">SMART CLINIC · MÔ PHỎNG GIAO DIỆN</div>
+        <h1 class="page-title">Giao diện Khám bệnh – Tất cả 8 Chuyên khoa</h1>
+        <p class="page-desc">
+          Chọn từng chuyên khoa bên dưới để xem form khám tương ứng hoặc chọn <strong>Xem tất cả 8 khoa</strong>.
+        </p>
+      </div>
+    </header>
+
+    <section class="specialty-bar">
+      <div class="specialty-bar-title">Chọn chuyên khoa hiển thị</div>
+      <div class="specialty-tabs" id="specialtyTabs">
+        <button type="button" class="specialty-tab active" data-code="ALL">Xem tất cả 8 khoa</button>
+        <button type="button" class="specialty-tab" data-code="NOI_TONG_QUAT">101 · Nội tổng quát</button>
+        <button type="button" class="specialty-tab" data-code="NHI_KHOA">102 · Nhi khoa</button>
+        <button type="button" class="specialty-tab" data-code="DA_LIEU">103 · Da liễu</button>
+        <button type="button" class="specialty-tab" data-code="TIM_MACH">104 · Tim mạch</button>
+        <button type="button" class="specialty-tab" data-code="TAI_MUI_HONG">105 · Tai Mũi Họng</button>
+        <button type="button" class="specialty-tab" data-code="SAN_PHU_KHOA">106 · Sản Phụ khoa</button>
+        <button type="button" class="specialty-tab" data-code="MAT">107 · Mắt</button>
+        <button type="button" class="specialty-tab" data-code="CO_XUONG_KHOP">108 · Cơ Xương Khớp</button>
+      </div>
+    </section>
+
+    <div class="action-bar">
+      <div class="action-group">
+        <button type="button" class="btn btn-outline">← Quay lại hàng đợi</button>
+        <button type="button" class="btn btn-outline">Lưu nháp</button>
+      </div>
+      <div class="action-group">
+        <button type="button" class="btn btn-outline">Lưu nháp và chờ kết quả</button>
+        <button type="button" class="btn btn-success">✓ Hoàn tất khám</button>
+      </div>
+    </div>
+
+    <div class="exam-shell">
+      <main class="panel">
+        <section class="patient-bar">
+          <div class="patient-avatar">VA</div>
+          <div>
+            <div class="patient-meta-eyebrow">BỆNH NHÂN ĐANG KHÁM</div>
+            <div class="patient-name">Nguyễn Văn An</div>
+            <div class="patient-sub">BN-2026-0042 · 0912 345 678 · Nam · 34 tuổi</div>
+          </div>
+        </section>
+
+        <section class="allergy-bar">
+          <div>⚠️</div>
+          <div>
+            <strong>Dị ứng đã ghi nhận</strong>
+            <span><b>Penicillin</b> — Nổi mề đay toàn thân (Đã xác nhận y tế)</span>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>Thông tin khám và sinh hiệu</h2>
+          <div class="grid">
+            <div class="col-4">
+              <label class="form-label">Huyết áp (mmHg)</label>
+              <input class="form-control" type="text" placeholder="120/80" value="120/80" />
+            </div>
+            <div class="col-4">
+              <label class="form-label">Nhịp tim (BPM)</label>
+              <input class="form-control" type="number" placeholder="75" value="76" />
+            </div>
+            <div class="col-4">
+              <label class="form-label">Nhiệt độ (°C)</label>
+              <input class="form-control" type="number" step="0.1" placeholder="36.8" value="36.7" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Triệu chứng lâm sàng <span class="text-danger">*</span></label>
+              <textarea class="form-control" rows="3" placeholder="Nhập triệu chứng lâm sàng...">Mỏi mắt, khô mắt, cay mắt và nhìn mờ sau khi sử dụng máy tính liên tục khoảng 4–6 giờ. Thỉnh thoảng nhức nhẹ vùng quanh mắt, chớp mắt ít khi tập trung làm việc.</textarea>
+            </div>
+          </div>
+        </section>
+
+        <div id="specialtySections">
+          <!-- 101: Nội tổng quát -->
+          <section class="form-section specialty-block" data-specialty="NOI_TONG_QUAT">
+            <div class="section-header">
+              <h2>Khám Nội tổng quát</h2>
+              <span class="badge-code">Mã khoa: 101 · NOI_TONG_QUAT</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">Tình trạng chung</label>
+                <input class="form-control" type="text" placeholder="Ghi nhận tình trạng toàn thân..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Triệu chứng chính</label>
+                <input class="form-control" type="text" placeholder="Triệu chứng nổi bật..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Vị trí đau (nếu có)</label>
+                <input class="form-control" type="text" placeholder="Đầu, ngực, bụng..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Mức độ đau (0–10)</label>
+                <input class="form-control" type="number" min="0" max="10" placeholder="0–10" />
+              </div>
+            </div>
+          </section>
+
+          <!-- 102: Nhi khoa -->
+          <section class="form-section specialty-block" data-specialty="NHI_KHOA">
+            <div class="section-header">
+              <h2>Khám Nhi khoa</h2>
+              <span class="badge-code">Mã khoa: 102 · NHI_KHOA</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">Cân nặng (kg)</label>
+                <input class="form-control" type="number" min="0" max="300" step="0.1" placeholder="15" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Chiều cao (cm)</label>
+                <input class="form-control" type="number" min="0" max="250" step="0.1" placeholder="100" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Tình trạng dinh dưỡng</label>
+                <input class="form-control" type="text" placeholder="Bình thường, cần theo dõi..." />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Tiêm chủng</label>
+                <textarea class="form-control" rows="3" placeholder="Thông tin tiêm chủng cần lưu ý..."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- 103: Da liễu -->
+          <section class="form-section specialty-block" data-specialty="DA_LIEU">
+            <div class="section-header">
+              <h2>Khám Da liễu</h2>
+              <span class="badge-code">Mã khoa: 103 · DA_LIEU</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">Vị trí tổn thương</label>
+                <input class="form-control" type="text" placeholder="Mặt, tay, thân mình..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Đặc điểm tổn thương</label>
+                <input class="form-control" type="text" placeholder="Màu sắc, kích thước, dạng tổn thương..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Mức độ ngứa (0–10)</label>
+                <input class="form-control" type="number" min="0" max="10" placeholder="0–10" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Thời gian xuất hiện</label>
+                <input class="form-control" type="text" placeholder="Ví dụ: 3 ngày..." />
+              </div>
+            </div>
+          </section>
+
+          <!-- 104: Tim mạch -->
+          <section class="form-section specialty-block" data-specialty="TIM_MACH">
+            <div class="section-header">
+              <h2>Khám Tim mạch</h2>
+              <span class="badge-code">Mã khoa: 104 · TIM_MACH</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">SpO₂ (%)</label>
+                <input class="form-control" type="number" min="0" max="100" placeholder="98" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Đặc điểm đau ngực</label>
+                <input class="form-control" type="text" placeholder="Vị trí, thời gian, mức độ..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Kết quả điện tim</label>
+                <input class="form-control" type="text" placeholder="Nhịp xoang, bất thường..." />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Tiền sử tim mạch</label>
+                <textarea class="form-control" rows="3" placeholder="Bệnh tim mạch đã ghi nhận..."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- 105: Tai Mũi Họng -->
+          <section class="form-section specialty-block" data-specialty="TAI_MUI_HONG">
+            <div class="section-header">
+              <h2>Khám Tai Mũi Họng</h2>
+              <span class="badge-code">Mã khoa: 105 · TAI_MUI_HONG</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">Vị trí triệu chứng</label>
+                <input class="form-control" type="text" placeholder="Tai trái/phải, mũi, họng..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Kết quả nội soi</label>
+                <input class="form-control" type="text" placeholder="Ghi nhận kết quả nội soi..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Mức độ nghe</label>
+                <input class="form-control" type="text" placeholder="Bình thường, giảm nghe..." />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Tình trạng xoang mũi</label>
+                <textarea class="form-control" rows="3" placeholder="Ghi nhận khi cần..."></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- 106: Sản Phụ khoa -->
+          <section class="form-section specialty-block" data-specialty="SAN_PHU_KHOA">
+            <div class="section-header">
+              <h2>Khám Sản Phụ khoa</h2>
+              <span class="badge-code">Mã khoa: 106 · SAN_PHU_KHOA</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">Ngày đầu kỳ kinh cuối</label>
+                <input class="form-control" type="text" placeholder="dd/mm/yyyy" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Tuần thai (nếu có)</label>
+                <input class="form-control" type="number" min="0" max="50" placeholder="Ví dụ: 20" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Tiền sử sản khoa</label>
+                <input class="form-control" type="text" placeholder="Số lần mang thai, sinh con..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Số lần mang thai</label>
+                <input class="form-control" type="number" min="0" max="30" placeholder="Ví dụ: 1" />
+              </div>
+            </div>
+          </section>
+
+          <!-- 107: Mắt -->
+          <section class="form-section specialty-block" data-specialty="MAT">
+            <div class="section-header">
+              <h2>Khám Mắt</h2>
+              <span class="badge-code">Mã khoa: 107 · MAT</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">Thị lực mắt trái</label>
+                <input class="form-control" type="text" placeholder="Ví dụ: 8/10" value="9/10" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Thị lực mắt phải</label>
+                <input class="form-control" type="text" placeholder="Ví dụ: 10/10" value="10/10" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Nhãn áp</label>
+                <input class="form-control" type="text" placeholder="mmHg" value="16 mmHg" />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Khám đáy mắt</label>
+                <textarea class="form-control" rows="3" placeholder="Ghi nhận khi cần...">Đĩa thị hai mắt hồng, bờ rõ. Võng mạc áp, chưa ghi nhận xuất huyết hay xuất tiết bất thường. Vùng hoàng điểm bình thường.</textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- 108: Cơ Xương Khớp -->
+          <section class="form-section specialty-block" data-specialty="CO_XUONG_KHOP">
+            <div class="section-header">
+              <h2>Khám Cơ Xương Khớp</h2>
+              <span class="badge-code">Mã khoa: 108 · CO_XUONG_KHOP</span>
+            </div>
+            <div class="grid">
+              <div class="col-4">
+                <label class="form-label">Vị trí đau</label>
+                <input class="form-control" type="text" placeholder="Khớp gối, cột sống..." />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Mức độ đau (0–10)</label>
+                <input class="form-control" type="number" min="0" max="10" placeholder="0–10" />
+              </div>
+              <div class="col-4">
+                <label class="form-label">Khả năng vận động</label>
+                <input class="form-control" type="text" placeholder="Gấp, duỗi, hạn chế vận động..." />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Tiền sử chấn thương</label>
+                <textarea class="form-control" rows="3" placeholder="Nếu có..."></textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="form-section">
+          <h2>Chẩn đoán</h2>
+          <div class="grid">
+            <div class="col-6">
+              <label class="form-label">Chẩn đoán chính <span class="text-danger">*</span></label>
+              <input class="form-control" type="text" placeholder="Nhập chẩn đoán..." />
+            </div>
+            <div class="col-6">
+              <label class="form-label">Mã ICD-10</label>
+              <input class="form-control" type="text" placeholder="Ví dụ: J02.9" />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Ghi chú chẩn đoán</label>
+              <textarea class="form-control" rows="3" placeholder="Ghi chú thêm về chẩn đoán..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>Kết luận và dặn dò <span class="text-danger">*</span></h2>
+          <div class="grid">
+            <div class="col-12">
+              <textarea class="form-control" rows="4" placeholder="Kết luận, hướng dẫn theo dõi và lưu ý cho bệnh nhân..."></textarea>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Ngày tái khám</label>
+              <input class="form-control" type="date" />
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-header">
+            <div>
+              <h2>Kê đơn thuốc</h2>
+              <p class="page-desc" style="margin: 2px 0 0; font-size: 0.85rem;">
+                Chọn thuốc, số lượng và hướng dẫn sử dụng cho bệnh nhân.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary">+ Thêm thuốc</button>
+          </div>
+          <div class="rx-card">
+            <div class="grid">
+              <div class="col-12">
+                <label class="form-label">Thuốc</label>
+                <input class="form-control" type="text" placeholder="Gõ tên thuốc hoặc hoạt chất để tìm..." />
+              </div>
+              <div class="col-3">
+                <label class="form-label">Số lượng</label>
+                <input class="form-control" type="number" value="1" />
+              </div>
+              <div class="col-3">
+                <label class="form-label">Liều dùng</label>
+                <input class="form-control" type="text" placeholder="1 viên/lần" />
+              </div>
+              <div class="col-3">
+                <label class="form-label">Tần suất</label>
+                <input class="form-control" type="text" placeholder="2 lần/ngày" />
+              </div>
+              <div class="col-3">
+                <label class="form-label">Số ngày</label>
+                <input class="form-control" type="number" value="5" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+        <div class="sidebar-card">
+          <h3>Hồ sơ tóm tắt bệnh nhân</h3>
+          <div class="summary-row"><span>Mã bệnh nhân</span><strong>BN-2026-0042</strong></div>
+          <div class="summary-row"><span>Giới tính / Tuổi</span><strong>Nam · 34 tuổi</strong></div>
+          <div class="summary-row"><span>Chuyên khoa</span><strong id="sidebarSpecialty">Tất cả 8 chuyên khoa</strong></div>
+          <div class="summary-row"><span>Trạng thái</span><strong>Đang khám</strong></div>
+        </div>
+
+        <div class="sidebar-card">
+          <h3>Kiểm tra an toàn kê đơn</h3>
+          <div class="safety-note">
+            Bệnh nhân có tiền sử dị ứng <strong>Penicillin</strong>. Hệ thống sẽ cảnh báo nếu thuốc kê thuộc nhóm tương tác hoặc dị ứng.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('#specialtyTabs .specialty-tab');
+    const sections = document.querySelectorAll('#specialtySections [data-specialty]');
+    const sidebarSpecialty = document.getElementById('sidebarSpecialty');
+
+    const specialtyNames = {
+      ALL: 'Tất cả 8 chuyên khoa',
+      NOI_TONG_QUAT: 'Nội tổng quát (101)',
+      NHI_KHOA: 'Nhi khoa (102)',
+      DA_LIEU: 'Da liễu (103)',
+      TIM_MACH: 'Tim mạch (104)',
+      TAI_MUI_HONG: 'Tai Mũi Họng (105)',
+      SAN_PHU_KHOA: 'Sản Phụ khoa (106)',
+      MAT: 'Mắt (107)',
+      CO_XUONG_KHOP: 'Cơ Xương Khớp (108)',
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((item) => item.classList.remove('active'));
+        tab.classList.add('active');
+
+        const selected = tab.dataset.code;
+        sidebarSpecialty.textContent = specialtyNames[selected] || selected;
+
+        sections.forEach((section) => {
+          if (selected === 'ALL' || section.dataset.specialty === selected) {
+            section.classList.remove('hidden');
+          } else {
+            section.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
