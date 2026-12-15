@@ -110,6 +110,10 @@ export function useMedicines(filters: MedicineQuery = {}) {
     }
   }, [showToast, medicineOptions.length]);
 
+  useEffect(() => {
+    void fetchMedicineOptions();
+  }, [fetchMedicineOptions]);
+
   const create = async (data: CreateMedicineDto) => {
     try {
       setIsCreating(true);
