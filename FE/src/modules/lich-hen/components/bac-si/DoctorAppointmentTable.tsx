@@ -155,9 +155,7 @@ export default function DoctorAppointmentTable({
                 {appointment.status === 'DA_CHECK_IN' ? (
                   <button
                     className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
-                    onClick={() =>
-                      navigate(`/bac-si/kham-benh?lichHenId=${appointment.id}`)
-                    }
+                    onClick={() => navigate('/bac-si/hang-doi')}
                   >
                     <span
                       className="material-symbols-outlined"

@@ -3,6 +3,7 @@ import { Prisma, TrangThaiChung } from '@prisma/client';
 
 import { PrismaService } from '../../../database/prisma/prisma.service';
 import {
+  thuocUngVienSelect,
   ungVienThuocInclude,
   type GoiYThuocRepository,
 } from './goi-y-thuoc.repository.interface';
@@ -34,6 +35,28 @@ export class PrismaGoiYThuocRepository implements GoiYThuocRepository {
       },
       include: ungVienThuocInclude,
       orderBy: [{ ngayHieuLuc: 'desc' }, { id: 'desc' }],
+    });
+  }
+
+  findActiveMedicinesWithStock(input: {
+    excludeMedicineId?: number | null;
+    at: Date;
+  }) {
+    return this.prisma.thuoc.findMany({
+      where: {
+        trangThai: TrangThaiChung.DANG_HOAT_DONG,
+        ...(input.excludeMedicineId
+          ? { id: { not: input.excludeMedicineId } }
+          : {}),
+        loThuoc: {
+          some: {
+            trangThai: TrangThaiChung.DANG_HOAT_DONG,
+            hanDung: { gte: input.at },
+            soLuongConLai: { gt: 0 },
+          },
+        },
+      },
+      select: thuocUngVienSelect,
     });
   }
 }

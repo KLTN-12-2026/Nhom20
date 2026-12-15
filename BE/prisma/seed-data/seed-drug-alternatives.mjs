@@ -15,6 +15,7 @@ const ALTERNATIVE_ROWS = [
     medicineToAvoidCode: 'MED-001',
     ingredientToAvoidCode: 'HC_AMOXICILLIN',
     alternativeMedicineCode: 'MED-017',
+    
     note:
       'Ứng viên tham khảo khi cần tránh Amoxicillin. Bác sĩ phải đối chiếu chẩn đoán, chống chỉ định và quyết định cuối cùng.',
   },
