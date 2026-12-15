@@ -114,12 +114,13 @@ export class GoiYThuocAiService {
     });
 
     try {
+      const targetCount = Math.min(3, allowedCandidates.length);
       // Gemini chỉ nhận context đã lọc và phải trả về đúng ID thuốc trong allowedCandidates.
       const response = await this.geminiService.chat({
         systemPrompt: [
           'Bạn là trợ lý hỗ trợ bác sĩ xếp hạng thuốc thay thế.',
-          'Hãy phân tích cảnh báo, chuyên khoa, chẩn đoán, dữ liệu khám chuyên khoa và dị ứng.',
-          'Chỉ chọn từ 1 đến 3 medicineId có trong allowedCandidates.',
+          'Hãy phân tích cảnh báo, chuyên khoa (specialty), chẩn đoán, dữ liệu khám chuyên khoa và dị ứng.',
+          `Chọn đúng ${targetCount} medicineId có trong allowedCandidates phù hợp nhất với chuyên khoa "${context.luotKham.tenChuyenKhoa}" và chẩn đoán.`,
           'Không tạo thuốc mới, không kê đơn, không tự thay thuốc và không đưa liều hoặc số ngày dùng.',
           'Mỗi lý do bằng tiếng Việt, ngắn gọn, tối đa 160 ký tự.',
           'Chỉ trả JSON thuần theo mẫu: {"suggestions":[{"medicineId":1,"reason":"Lý do ngắn"}]}.',
